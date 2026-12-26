@@ -1,0 +1,3130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000">
+<title>IQAVE OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link data-h="0" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Noto+Kufi+Arabic:wght@300;400;600&display=optional" rel="stylesheet" media="print">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Noto+Kufi+Arabic:wght@300;400;600&display=optional" rel="stylesheet"></noscript>
+<style>
+/* ═══════════════════════════════════════════════
+   CSS VARIABLES & THEMES
+═══════════════════════════════════════════════ */
+:root {
+  --accent:#c9a84c; --accent-rgb:201,168,76; --accent-light:#f0d080;
+  --bg:#000000;     --bg2:rgba(0,0,0,.55);    --text:#ffffff;
+  --border:rgba(201,168,76,.25); --border-h:rgba(201,168,76,.55);
+  --glass:rgba(8,8,14,.92);
+}
+body.theme-midnight { --accent:#7088ff; --accent-rgb:112,136,255; --accent-light:#a0b0ff; --bg:#05051a; }
+body.theme-blood    { --accent:#ff4444; --accent-rgb:255,68,68;   --accent-light:#ff8888; --bg:#0f0000; }
+body.theme-forest   { --accent:#44cc66; --accent-rgb:68,204,102;  --accent-light:#88ffaa; --bg:#001a00; }
+body.theme-ocean    { --accent:#44aaff; --accent-rgb:68,170,255;  --accent-light:#88ccff; --bg:#000a1a; }
+body.theme-rose     { --accent:#ff66aa; --accent-rgb:255,102,170; --accent-light:#ffaacc; --bg:#1a0010; }
+body.theme-slate    { --accent:#aaaacc; --accent-rgb:170,170,204; --accent-light:#ccccee; --bg:#0f0f12; }
+body.theme-sand     { --accent:#e0a040; --accent-rgb:224,160,64;  --accent-light:#f0c080; --bg:#1a1000; }
+body.theme-white    { --accent:#6633cc; --accent-rgb:102,51,204;  --accent-light:#7744dd; --bg:#f0f0f0; --text:#111; --bg2:rgba(255,255,255,.7); --glass:rgba(240,240,240,.95); --border:rgba(102,51,204,.3); --border-h:rgba(102,51,204,.6); }
+
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:"Noto Kufi Arabic","Segoe UI","Arial Unicode MS",sans-serif;cursor:auto;transition:background .5s}
+/* Custom cursor enabled only when JS loaded successfully */
+body.js-ready{cursor:none}
+
+/* ═══════════════════════════════════════════════
+   HYBRID CURSOR
+═══════════════════════════════════════════════ */
+#cur{
+  position:fixed;width:10px;height:10px;border-radius:50%;background:var(--accent);
+  pointer-events:none !important;user-select:none;touch-action:none;cursor:none;
+  z-index:9999999;
+  box-shadow:0 0 10px 2px rgba(var(--accent-rgb),.5);
+  transition:width .15s,height .15s,border-radius .15s,background .2s;
+  will-change:transform;contain:strict;
+  top:0;left:0;
+}
+#cur-ring{
+  position:fixed;width:30px;height:30px;border-radius:50%;
+  border:1.5px solid rgba(var(--accent-rgb),.5);
+  pointer-events:none !important;user-select:none !important;touch-action:none;cursor:none;
+  z-index:9999998;
+  transition:width .2s,height .2s,border-color .2s;
+  will-change:transform;contain:strict;
+  top:0;left:0;
+}
+#cur.sq{border-radius:3px}
+#cur.ring-only{background:transparent;border:2px solid var(--accent);width:14px;height:14px;box-shadow:none}
+#cur.cross{border-radius:0;width:2px;height:14px}
+#cur.star{box-shadow:0 0 16px 6px rgba(var(--accent-rgb),.8)}
+body.cursor-off #cur,body.cursor-off #cur-ring{display:none}
+
+/* ═══════════════════════════════════════════════
+   BACKGROUND
+═══════════════════════════════════════════════ */
+#bg-img,#bg-vid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;transition:opacity .8s ease}
+#bg-vid{display:none}
+.bg-overlay{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(0,0,0,.6) 0%,transparent 70%),
+             linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 40%,rgba(0,0,0,.5) 100%)}
+.scanlines{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px)}
+#day-night{position:fixed;inset:0;z-index:1;pointer-events:none;transition:background 2s}
+#blend-layer{position:fixed;inset:0;z-index:1;pointer-events:none;transition:background .5s}
+
+/* ═══════════════════════════════════════════════
+   DECORATIONS
+═══════════════════════════════════════════════ */
+.corner{position:fixed;width:70px;height:70px;z-index:10;opacity:.4;pointer-events:none}
+.corner svg{width:100%;height:100%}
+.c-tl{top:16px;left:16px} .c-tr{top:16px;right:16px;transform:scaleX(-1)}
+.c-bl{bottom:16px;left:16px;transform:scaleY(-1)} .c-br{bottom:16px;right:16px;transform:scale(-1)}
+.kanji{position:fixed;font-size:200px;color:rgba(var(--accent-rgb),.035);font-family:serif;
+  pointer-events:none;z-index:3;user-select:none;top:50%;left:50%;transform:translate(-50%,-50%)}
+
+/* ═══════════════════════════════════════════════
+   TOP BUTTONS
+═══════════════════════════════════════════════ */
+/* top-btn-row removed — replaced by os-dock */
+
+
+/* ═══════════════════════════════════════════════
+   MAIN CONTAINER
+═══════════════════════════════════════════════ */
+#app{position:relative;z-index:10;width:100%;height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(14px,2.5vh,26px);padding:20px;padding-bottom:40px}
+
+/* ═══════════════════════════════════════════════
+   CLOCK
+═══════════════════════════════════════════════ */
+.clock-wrap{text-align:center;animation:fadeD .8s ease both}
+.clock{font-family:"Cinzel","Georgia","Times New Roman",serif;font-size:clamp(52px,9vw,108px);font-weight:700;
+  letter-spacing:6px;color:var(--text);line-height:1;
+  text-shadow:0 0 40px rgba(var(--accent-rgb),.4),0 0 80px rgba(var(--accent-rgb),.15),
+    0 2px 8px rgba(0,0,0,.8),0 4px 20px rgba(0,0,0,.6);
+  transition:text-shadow .3s;cursor:none}
+.clock:hover{text-shadow:0 0 60px rgba(var(--accent-rgb),.8),0 0 100px rgba(var(--accent-rgb),.3)}
+.clock .colon{color:var(--accent);animation:blink 1s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.date-ln{margin-top:8px;font-size:12px;letter-spacing:4px;color:rgba(var(--accent-rgb),.7);font-weight:300;text-shadow:0 1px 4px rgba(0,0,0,.9),0 2px 12px rgba(0,0,0,.7)}
+.greeting{font-size:12px;letter-spacing:3px;color:rgba(255,255,255,.55);text-transform:uppercase;margin-top:3px;text-shadow:0 1px 6px rgba(0,0,0,.95),0 2px 12px rgba(0,0,0,.8)}
+.divider{width:180px;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.55}
+
+/* ═══════════════════════════════════════════════
+   SEARCH
+═══════════════════════════════════════════════ */
+.search-wrap{position:relative;width:min(580px,92vw);animation:fadeU .8s ease .2s both}
+.search-bar{width:100%;padding:13px 48px 13px 18px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:6px;color:var(--text);font-family:"Noto Kufi Arabic","Segoe UI","Arial Unicode MS",sans-serif;font-size:15px;
+  outline:none;backdrop-filter:blur(20px);transition:all .3s;text-align:right;-webkit-appearance:none}
+.search-bar::placeholder{color:rgba(255,255,255,.3)}
+.search-bar:focus{border-color:var(--border-h);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.2);
+  background:rgba(0,0,0,.7);transform:scaleX(1.012)}
+.search-ico{position:absolute;right:15px;top:50%;transform:translateY(-50%);
+  color:var(--accent);opacity:.65;font-size:16px;pointer-events:none}
+.sug-box{position:absolute;bottom:calc(100% + 5px);left:0;right:0;
+  background:var(--glass);border:1px solid var(--border);border-radius:6px;
+  backdrop-filter:blur(20px);z-index:200;display:none;max-height:260px;overflow-y:auto}
+.sug-box.on{display:block}
+.sug-item{padding:11px 16px;font-size:13px;color:rgba(255,255,255,.75);
+  display:flex;align-items:center;gap:10px;transition:background .12s;cursor:none}
+.sug-item:hover,.sug-item.hi{background:rgba(var(--accent-rgb),.1);color:var(--accent-light)}
+.sug-ico{color:var(--accent);opacity:.5;font-size:12px}
+
+/* ═══════════════════════════════════════════════
+   CATEGORIES
+═══════════════════════════════════════════════ */
+.cats-wrap{width:min(780px,96vw);animation:fadeU .8s ease .4s both}
+.layout-bar{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.lm{width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.4);border:1px solid var(--border);
+  color:rgba(255,255,255,.4);font-size:12px;cursor:none;transition:all .2s;
+  display:flex;align-items:center;justify-content:center}
+.lm:hover,.lm.on{border-color:var(--accent);color:var(--accent-light);background:rgba(var(--accent-rgb),.12)}
+
+/* Carousel */
+.carousel{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:12px}
+.car-arr{width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.4);
+  border:1px solid var(--border);color:rgba(255,255,255,.45);font-size:20px;cursor:none;
+  transition:all .2s;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.car-arr:hover{border-color:var(--accent);color:var(--accent);transform:scale(1.15)}
+.car-track{display:flex;gap:10px;align-items:center;overflow:hidden;max-width:min(680px,82vw)}
+.car-item{flex-shrink:0;padding:8px 16px;border-radius:20px;border:1px solid var(--border);
+  background:rgba(0,0,0,.4);color:rgba(255,255,255,.4);font-size:11px;letter-spacing:1px;
+  cursor:none;transition:all .3s;white-space:nowrap;backdrop-filter:blur(10px)}
+.car-item.mid{padding:10px 22px;background:rgba(var(--accent-rgb),.14);border-color:var(--accent);
+  color:var(--accent-light);font-size:13px;transform:scale(1.07);box-shadow:0 0 18px rgba(var(--accent-rgb),.2)}
+.car-item.side{opacity:.55;transform:scale(.91)}
+.car-item.far{opacity:.28;transform:scale(.82)}
+
+/* Tabs */
+.cat-tabs{display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;overflow-y:hidden;
+  scroll-behavior:smooth;scrollbar-width:none;cursor:grab;padding:3px 2px;user-select:none;width:100%}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tabs.dragging{cursor:grabbing;scroll-behavior:auto}
+.cat-tab{padding:7px 16px;background:rgba(0,0,0,.44);border:1px solid var(--border);
+  border-radius:20px;color:rgba(255,255,255,.48);font-size:11px;letter-spacing:1.5px;
+  cursor:none;font-family:"Noto Kufi Arabic","Segoe UI","Arial Unicode MS",sans-serif;transition:all .2s;white-space:nowrap;flex-shrink:0}
+.cat-tab:hover{color:rgba(255,255,255,.8);border-color:rgba(var(--accent-rgb),.4);transform:scale(1.05)}
+.cat-tab.on{background:rgba(var(--accent-rgb),.14);border-color:var(--accent);color:var(--accent-light)}
+
+/* Links */
+.links-grid{display:none;gap:10px;flex-wrap:wrap;justify-content:center}
+.links-grid.on{display:flex;animation:catIn .3s ease both}
+@keyframes catIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.lnk-wrap{position:relative;display:inline-block}
+.lnk-del{position:absolute;top:-6px;left:-6px;width:18px;height:18px;border-radius:50%;
+  background:#e05c5c;border:none;color:#fff;font-size:9px;cursor:none;
+  display:none;align-items:center;justify-content:center;z-index:5;line-height:1}
+.lnk-wrap:hover .lnk-del{display:flex}
+.ql{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 16px;
+  background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:5px;
+  text-decoration:none;color:rgba(255,255,255,.72);font-size:11px;letter-spacing:1px;
+  backdrop-filter:blur(16px);transition:all .22s cubic-bezier(.34,1.56,.64,1);min-width:82px;cursor:none}
+.ql:hover{background:rgba(var(--accent-rgb),.1);border-color:var(--border-h);
+  color:var(--accent-light);transform:translateY(-4px) scale(1.05);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.ql .ico{font-size:20px;transition:transform .2s}
+.ql:hover .ico{transform:scale(1.2) rotate(-5deg)}
+
+/* Grid / Minimal / Fan modes */
+.cats-wrap.md-grid .carousel,.cats-wrap.md-min .carousel,.cats-wrap.md-fan .carousel{display:none}
+.cats-wrap.md-grid .cat-tabs,.cats-wrap.md-min .cat-tabs,.cats-wrap.md-fan .cat-tabs{display:flex}
+.cats-wrap.md-grid .cat-tabs{flex-wrap:wrap;justify-content:center}
+.cats-wrap.md-min .cat-tab{border:none;background:transparent;opacity:.5}
+.cats-wrap.md-min .cat-tab.on{opacity:1;border-bottom:1px solid var(--accent);border-radius:0;background:transparent}
+.cats-wrap.md-fan .cat-tab{border-radius:6px 6px 0 0;border-bottom:none}
+.cats-wrap.md-fan .cat-tab.on{border-color:var(--accent);border-bottom:2px solid var(--accent)}
+
+/* ═══════════════════════════════════════════════
+   MUSIC BUTTON
+═══════════════════════════════════════════════ */
+.music-btn{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:20;
+  background:rgba(0,0,0,.6);border:1px solid var(--border);color:var(--accent);
+  padding:7px 18px;border-radius:30px;font-size:11px;letter-spacing:2px;cursor:none;
+  font-family:"Noto Kufi Arabic","Segoe UI","Arial Unicode MS",sans-serif;backdrop-filter:blur(10px);
+  transition:all .3s;display:flex;align-items:center;gap:7px;opacity:.7;animation:fadeIn 1s ease .8s both}
+.music-btn:hover{opacity:1;border-color:var(--accent)}
+.music-btn .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.5s ease infinite}
+.music-btn.muted .dot{animation:none;opacity:.3}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.5);opacity:.5}}
+
+/* ═══════════════════════════════════════════════
+   WIDGETS (Draggable)
+═══════════════════════════════════════════════ */
+.draggable{position:fixed;z-index:20;user-select:none}
+.drag-handle{cursor:grab;display:flex;align-items:center;gap:5px}
+.drag-handle:active{cursor:grabbing}
+.drag-grip{font-size:10px;opacity:.3;pointer-events:none}
+
+.widgets-bar{top:18px;right:18px;display:flex;flex-direction:column;gap:8px}
+.ww{background:rgba(0,0,0,.55);border:1px solid var(--border);border-radius:9px;
+  padding:10px 13px;backdrop-filter:blur(16px);display:flex;align-items:center;gap:9px;
+  transition:border-color .2s;cursor:none;min-width:130px}
+.ww:hover{border-color:var(--border-h)}
+.w-temp{font-family:"Cinzel","Georgia","Times New Roman",serif;font-size:19px;color:var(--text)}
+.w-ico{font-size:24px}
+.w-ico.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.w-desc{font-size:10px;opacity:.55;margin-top:2px}
+.w-extra{font-size:9px;opacity:.3;margin-top:1px}
+.w-feels{font-size:10px;color:rgba(255,255,255,.28)}
+.w-refresh{font-size:11px;opacity:.22;margin-right:2px;cursor:none;transition:opacity .2s}
+.ww:hover .w-refresh{opacity:.6}
+
+.recent-box{background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:9px;
+  padding:8px;backdrop-filter:blur(16px);min-width:145px}
+.r-title{font-size:10px;letter-spacing:2px;color:rgba(var(--accent-rgb),.6);
+  padding:0 4px 5px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.r-item{display:flex;align-items:center;gap:6px;padding:4px 5px;border-radius:4px;
+  text-decoration:none;color:rgba(255,255,255,.55);font-size:11px;transition:all .14s;
+  cursor:none;overflow:hidden;white-space:nowrap;max-width:150px}
+.r-item:hover{background:rgba(var(--accent-rgb),.1);color:var(--accent-light)}
+.r-item img{width:13px;height:13px;border-radius:2px;flex-shrink:0}
+
+.bottom-widgets{bottom:66px;right:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.pomo-box{background:rgba(0,0,0,.58);border:1px solid var(--border);border-radius:9px;
+  padding:10px 13px;backdrop-filter:blur(16px);display:flex;align-items:center;gap:9px}
+.pomo-lbl{font-size:10px;letter-spacing:1px;color:rgba(255,255,255,.3)}
+.pomo-time{font-family:"Cinzel","Georgia","Times New Roman",serif;font-size:20px;min-width:54px}
+.pomo-time.work{color:var(--accent)} .pomo-time.rest{color:#5ce0b0}
+.pom-btn{background:none;border:1px solid var(--border);border-radius:4px;color:rgba(255,255,255,.5);
+  width:26px;height:26px;cursor:none;font-size:12px;transition:all .2s;
+  display:flex;align-items:center;justify-content:center}
+.pom-btn:hover{border-color:var(--accent);color:var(--accent);transform:scale(1.12)}
+
+.notes-wrap{position:relative}
+.notes-tog{background:rgba(0,0,0,.55);border:1px solid var(--border);border-radius:9px;
+  padding:8px 13px;backdrop-filter:blur(16px);font-size:11px;color:rgba(255,255,255,.48);
+  cursor:none;display:flex;align-items:center;gap:6px;transition:all .2s;font-family:"Noto Kufi Arabic","Segoe UI","Arial Unicode MS",sans-serif}
+.notes-tog:hover{border-color:var(--border-h);color:var(--accent)}
+.notes-panel{display:none;position:absolute;bottom:calc(100% + 7px);right:0;width:265px;
+  background:var(--glass);border:1px solid var(--border);border-radius:9px;
+  padding:12px;backdrop-filter:blur(20px);display:none;animation:slideUp .22s ease;z-index:50}
+.notes-panel.on{display:block}
+.n-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px;padding-bottom:3px}
+.n-tabs::-webkit-scrollbar{display:none}
+.n-tab{flex-shrink:0;padding:4px 10px;border-radius:12px;border:1px solid var(--border);
+  font-size:10px;color:rgba(255,255,255,.45);cursor:none;transition:all .15s;
+  font-family:"Noto Kufi Arabic","Segoe UI","Arial Unicode MS",sans-serif}
+.n-tab.on{background:rgba(var(--accent-rgb),.14);border-color:var(--accent);color:var(--accent-light)}
+.n-area{width:100%;height:130px;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:5px;color:var(--text);font-family:"Noto Kufi Arabic","Segoe UI","Arial Unicode MS",sans-serif;
+  font-size:13px;padding:9px;resize:none;outline:none;line-height:1.6}
+.n-area:focus{border-color:var(--border-h)}
+.n-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px}
+.n-count{font-size:10px;color:rgba(255,255,255,.25)}
+.n-actions{display:flex;gap:5px}
+.n-btn{font-size:10px;color:rgba(255,255,255,.28);background:none;border:none;cursor:none;
+  transition:color .2s;font-family:"Noto Kufi Arabic","Segoe UI","Arial Unicode MS",sans-serif;padding:2px 4px}
+.n-btn:hover{color:var(--accent)}
+.n-btn.del:hover{color:#e05c5c}
+
+/* ═══════════════════════════════════════════════
+   SUPPORT BUTTON
+═══════════════════════════════════════════════ */
+.support-wrap{position:fixed;bottom:28px;right:26px;z-index:20;
+  display:flex;align-items:flex-end;gap:10px;animation:fadeIn 1.5s ease both}
+.support-a{width:38px;height:38px;border-radius:50%;background:rgba(0,100,160,.35);
+  border:1px solid rgba(41,168,235,.3);color:rgba(41,168,235,.75);font-size:16px;
+  cursor:none;backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;
+  text-decoration:none;position:relative;animation:sFloat 3s ease-in-out infinite;transition:all .3s}
+.support-a:hover{background:rgba(0,136,204,.5);border-color:rgba(41,168,235,.8);color:#29a8eb;
+  box-shadow:0 0 20px rgba(41,168,235,.35)}
+.support-a::before,.support-a::after{content:"";position:absolute;border-radius:50%;
+  border:1px solid rgba(41,168,235,.25)}
+.support-a::before{inset:-6px;animation:sPulse 2.5s ease-out infinite}
+.support-a::after{inset:-12px;border-color:rgba(41,168,235,.12);animation:sPulse 2.5s ease-out .5s infinite}
+@keyframes sFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes sPulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.7);opacity:0}}
+.support-tip{position:absolute;right:48px;bottom:0;background:rgba(5,5,15,.93);
+  border:1px solid rgba(41,168,235,.35);border-radius:8px;padding:10px 13px;
+  min-width:170px;backdrop-filter:blur(20px);pointer-events:none;
+  opacity:0;transform:translateX(8px);transition:all .25s;white-space:nowrap}
+.support-wrap:hover .support-tip{opacity:1;transform:translateX(0)}
+.tip-title{font-size:11px;color:#29a8eb;letter-spacing:1px;margin-bottom:3px}
+.tip-handle{font-size:14px;color:#fff;font-family:"Cinzel","Georgia","Times New Roman",serif;letter-spacing:1px}
+.tip-sub{font-size:9px;color:rgba(255,255,255,.3);margin-top:3px;letter-spacing:1px}
+.support-tip::after{content:"";position:absolute;right:-6px;top:50%;transform:translateY(-50%) rotate(45deg);
+  width:10px;height:10px;background:rgba(5,5,15,.93);border-right:1px solid rgba(41,168,235,.35);
+  border-top:1px solid rgba(41,168,235,.35)}
+
+/* ═══════════════════════════════════════════════
+   SHORTCUTS HINT
+═══════════════════════════════════════════════ */
+.hints{position:fixed;bottom:22px;right:28px;z-index:12;font-size:10px;
+  color:rgba(255,255,255,.18);letter-spacing:1px;line-height:1.9;text-align:right;pointer-events:none;
+  animation:fadeIn 1s ease 1.5s both}
+.hints span{color:rgba(var(--accent-rgb),.4)}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(10px);
+  background:var(--glass);border:1px solid var(--border);color:var(--accent);
+  padding:9px 20px;border-radius:24px;font-size:12px;letter-spacing:1px;
+  backdrop-filter:blur(16px);z-index:9000;opacity:0;transition:opacity .25s,transform .25s;
+  pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══════════════════════════════════════════════
+   SETTINGS OVERLAY
+═══════════════════════════════════════════════ */
+.s-ov{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);
+  display:none;opacity:0;transition:opacity .3s;align-items:center;justify-content:center}
+.s-ov.open{display:flex}
+.s-ov.vis{opacity:1}
+.s-panel{background:var(--glass);border:1px solid var(--border);border-radius:10px;
+  padding:30px;width:min(500px,94vw);max-height:88vh;overflow-y:auto;
+  position:relative;animation:slideUp .3s ease;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.s-panel::-webkit-scrollbar{width:3px}
+.s-panel::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.s-close{position:absolute;top:18px;left:18px;background:none;border:none;
+  color:rgba(255,255,255,.38);font-size:20px;cursor:none;transition:color .2s;line-height:1;padding:4px}
+.s-close:hover{color:#fff}
+.s-title{font-family:"Cinzel","Georgia","Times New Roman",serif;font-size:16px;color:var(--accent);letter-spacing:3px;
+  margin-bottom:24px;display:flex;align-items:center;gap:12px}
+.s-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+.s-group{margin-bottom:22px}
+.s-lbl{font-size:10px;letter-spacing:2px;color:rgba(var(--accent-rgb),.7);margin-bottom:9px;
+  display:block;text-transform:uppercase}
+.s-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.s-row-lbl{font-size:12px;color:rgba(255,255,255,.5)}
+.toggle-sw{position:relative;width:38px;height:22px}
+.toggle-sw input{opacity:0;width:0;height:0}
+.t-sl{position:absolute;inset:0;background:rgba(255,255,255,.1);border-radius:22px;
+  cursor:pointer;transition:.3s;border:1px solid var(--border)}
+.t-sl:before{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;
+  background:rgba(255,255,255,.4);border-radius:50%;transition:.3s}
+.toggle-sw input:checked + .t-sl{background:rgba(var(--accent-rgb),.3);border-color:var(--accent)}
+.toggle-sw input:checked + .t-sl:before{transform:translateX(16px);background:var(--accent)}
+.f-drop{border:1px dashed var(--border);border-radius:7px;padding:16px;text-align:center;
+  cursor:none;transition:all .22s;position:relative;overflow:hidden}
+.f-drop:hover{border-color:var(--border-h);background:rgba(var(--accent-rgb),.05)}
+.f-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.f-drop .fd-ico{font-size:24px;margin-bottom:5px}
+.f-drop .fd-txt{font-size:12px;color:rgba(255,255,255,.35)}
+.f-drop .fd-nm{font-size:11px;color:var(--accent);margin-top:5px;display:none}
+.f-drop.got .fd-nm{display:block}
+.sl-wrap{display:flex;align-items:center;gap:10px}
+input[type=range]{flex:1;-webkit-appearance:none;height:3px;background:var(--border);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer}
+.sl-val{font-size:11px;color:var(--accent);min-width:32px;text-align:left}
+.dim-lbl{font-size:10px;color:rgba(255,255,255,.25)}
+input[type=color]{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;
+  border:1px solid var(--border);background:none;cursor:pointer;padding:2px}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0;border-radius:50%}
+input[type=color]::-webkit-color-swatch{border:none;border-radius:50%}
+.c-dot{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:none;transition:all .2s}
+.c-dot:hover{transform:scale(1.18)}
+.c-dot.on{border-color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.c-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.th-card{border-radius:8px;padding:10px 6px;text-align:center;font-size:10px;
+  cursor:none;transition:all .2s;border:2px solid transparent;color:#fff}
+.th-card.on{transform:scale(1.06)}
+.th-card:hover{transform:scale(1.06)}
+.save-btn{width:100%;padding:12px;background:rgba(var(--accent-rgb),.15);
+  border:1px solid var(--border-h);border-radius:5px;color:var(--accent);
+  font-family:"Noto Kufi Arabic","Segoe UI","Arial Unicode MS",sans-serif;font-size:13px;letter-spacing:2px;
+  cursor:none;transition:all .22s;margin-top:6px;
+  box-shadow:0 2px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06);}
+.save-btn:hover{background:rgba(var(--accent-rgb),.2)}
+.ex-btn{flex:1;padding:9px;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:5px;color:rgba(255,255,255,.48);font-size:12px;
+  font-family:"Noto Kufi Arabic","Segoe UI","Arial Unicode MS",sans-serif;cursor:none;transition:all .2s;text-align:center}
+.ex-btn:hover{border-color:var(--border-h);color:var(--accent-light);background:rgba(var(--accent-rgb),.07)}
+.ex-btn.on{border-color:var(--accent);color:var(--accent-light);background:rgba(var(--accent-rgb),.12)}
+.lang-btns{display:flex;gap:8px}
+.cur-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px;max-height:180px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.cur-card{background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:6px;
+  padding:8px 4px;text-align:center;font-size:10px;color:rgba(255,255,255,.48);
+  cursor:none;transition:all .2s}
+.cur-card.on{border-color:var(--accent);color:var(--accent-light);background:rgba(var(--accent-rgb),.12)}
+.cur-card:hover{border-color:var(--border-h);color:rgba(255,255,255,.75)}
+
+
+
+
+.anim-row{display:flex;gap:7px;margin-bottom:10px}
+.tp-chip{padding:5px 11px;border:1px solid var(--border);border-radius:16px;font-size:11px;
+  color:rgba(255,255,255,.4);cursor:none;transition:all .2s;background:rgba(0,0,0,.3);white-space:nowrap}
+.tp-chip:hover{border-color:var(--border-h);color:rgba(255,255,255,.7)}
+.tp-chip.on{background:rgba(var(--accent-rgb),.14);border-color:var(--accent);color:var(--accent-light)}
+.ts-slot{background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:6px;padding:10px 11px;margin-top:4px}
+.ts-head{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.ts-lbl{font-size:11px;color:rgba(255,255,255,.6);flex:1;letter-spacing:1px}
+.ts-range{font-size:10px;color:rgba(var(--accent-rgb),.5)}
+.ts-files{display:flex;gap:6px;flex-wrap:wrap}
+.ts-file{flex:1;min-width:75px;padding:6px 7px;background:rgba(255,255,255,.04);
+  border:1px dashed var(--border);border-radius:4px;color:rgba(255,255,255,.35);
+  font-size:10px;text-align:center;cursor:none;transition:all .2s;position:relative;overflow:hidden}
+.ts-file:hover{border-color:var(--border-h);color:rgba(255,255,255,.6)}
+.ts-file input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.ts-file.got{border-color:rgba(var(--accent-rgb),.4);color:var(--accent-light);background:rgba(var(--accent-rgb),.06)}
+.ts-clear{padding:5px 9px;background:none;border:1px solid rgba(255,255,255,.08);border-radius:4px;
+  color:rgba(255,255,255,.25);font-size:10px;cursor:none;transition:all .2s;font-family:"Noto Kufi Arabic","Segoe UI","Arial Unicode MS",sans-serif}
+.ts-clear:hover{color:#e05c5c;border-color:rgba(224,92,92,.3)}
+
+/* ═══════════════════════════════════════════════
+   AUTO-HIDE & FULL-HIDE
+═══════════════════════════════════════════════ */
+.hideable{transition:opacity 1.8s ease}
+body.auto-hidden .hideable:not(#app):not(.cats-wrap):not(.cat-tabs):not(.carousel):not(.links-grid),
+body.auto-hidden #cur,body.auto-hidden #cur-ring{
+  opacity:0!important;pointer-events:none!important}
+body.full-hide .hideable,body.full-hide #app,body.full-hide #cur,body.full-hide #cur-ring{
+  opacity:0!important;pointer-events:none!important;transition:opacity .8s ease!important}
+/* H = hide toggle, top-btn-row hides with everything else */
+
+/* ═══════════════════════════════════════════════
+   MOVE MODE
+═══════════════════════════════════════════════ */
+body.move-mode .draggable{outline:1px dashed rgba(var(--accent-rgb),.4)!important}
+body.move-mode .rz-h{display:flex!important}
+.rz-h{display:none;position:absolute;bottom:0;left:0;width:14px;height:14px;cursor:nw-resize;
+  background:rgba(var(--accent-rgb),.4);border-radius:2px 0 0 0;
+  align-items:center;justify-content:center;font-size:9px;color:var(--accent);z-index:99}
+
+/* ═══════════════════════════════════════════════
+   TERMINAL (Glassmorphism)
+═══════════════════════════════════════════════ */
+.term-ov{position:fixed;inset:0;z-index:800;background:#0b0f0b;display:none;flex-direction:column}
+.term-ov.on{display:flex}
+.term-ov .term-box{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;border-radius:0!important;border:none!important}.term-box{width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0;border:none}
+.term-box{width:min(720px,96vw);max-height:80vh;background:rgba(5,5,15,.85);
+  border:1px solid rgba(0,255,100,.32);border-radius:10px;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 0 50px rgba(0,255,100,.08),inset 0 0 30px rgba(0,255,100,.02);
+  font-family:"Courier New",monospace;backdrop-filter:blur(20px)}
+.term-head{display:flex;align-items:center;gap:8px;padding:8px 14px;
+  background:rgba(0,255,100,.05);border-bottom:1px solid rgba(0,255,100,.14)}
+.term-dot{width:11px;height:11px;border-radius:50%}
+.term-title{color:rgba(0,255,100,.55);font-size:12px;letter-spacing:2px;margin-right:auto}
+.term-x{background:none;border:none;color:rgba(0,255,100,.45);cursor:none;font-size:16px;transition:color .2s}
+.term-x:hover{color:#0f0}
+.term-out{flex:1;overflow-y:auto;padding:12px 16px;font-size:13px;line-height:1.75;
+  color:#0f0;scrollbar-width:thin;scrollbar-color:rgba(0,255,100,.25) transparent;min-height:200px}
+.term-out::-webkit-scrollbar{width:4px}
+.term-out::-webkit-scrollbar-thumb{background:rgba(0,255,100,.25);border-radius:2px}
+.term-out .t-err{color:#ff4444}
+.term-out .t-info{color:#44aaff}
+.term-out .t-warn{color:#ffaa00}
+.term-out .t-acc{color:var(--accent)}
+.term-out .t-cmd{color:rgba(0,255,100,.45)}
+.term-in-row{display:flex;align-items:center;padding:8px 14px;border-top:1px solid rgba(0,255,100,.14);gap:8px}
+.term-prompt{color:rgba(0,255,100,.55);font-size:13px;white-space:nowrap;flex-shrink:0}
+.term-in{flex:1;background:none;border:none;outline:none;color:#0f0;
+  font-family:"Courier New",monospace;font-size:13px;caret-color:#0f0}
+
+/* ═══════════════════════════════════════════════
+   TUTORIAL
+═══════════════════════════════════════════════ */
+.tut-ov{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);
+  display:none;overflow-y:auto}
+.tut-ov.on{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:40px 20px}
+.tut-panel{width:min(700px,96vw);background:var(--glass);border:1px solid var(--border);
+  border-radius:12px;padding:34px;animation:slideUp .3s ease;position:relative}
+.tut-close{position:absolute;top:18px;right:18px;background:none;border:none;
+  color:rgba(255,255,255,.38);font-size:22px;cursor:none;transition:color .2s}
+.tut-close:hover{color:#fff}
+.tut-ttl{font-family:"Cinzel","Georgia","Times New Roman",serif;font-size:20px;color:var(--accent);
+  letter-spacing:3px;text-align:center;margin-bottom:26px}
+.tut-sec{margin-bottom:14px;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.tut-h{padding:12px 15px;background:rgba(var(--accent-rgb),.07);display:flex;
+  align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.78);
+  letter-spacing:1px;cursor:none}
+.tut-b{padding:13px 15px;font-size:12px;color:rgba(255,255,255,.48);line-height:1.9;display:none}
+.tut-sec.open .tut-b{display:block}
+.tut-k{display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  border-radius:3px;padding:1px 6px;font-size:11px;font-family:monospace;color:rgba(255,255,255,.7)}
+.tut-btns{display:flex;gap:10px;justify-content:center;margin-top:22px}
+
+/* ═══════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════ */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeD{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeU{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{transform:translateY(22px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media(max-width:640px){
+  #app{gap:12px;padding:12px;padding-bottom:36px}
+  .clock{font-size:clamp(44px,16vw,72px);letter-spacing:3px}
+  .hints{display:none}
+  .widgets-bar{top:12px;right:10px}
+  .bottom-widgets{bottom:58px;right:10px}
+  .support-wrap{bottom:22px;right:12px}
+  .s-panel{padding:20px}
+  .cat-tabs{gap:5px}
+  .cat-tab{padding:6px 12px;font-size:10px}
+  .ql{padding:10px 12px;min-width:70px;font-size:10px}
+  .ql .ico{font-size:18px}
+}
+
+/* ══ IMPROVEMENTS: Animations & Polish ══ */
+
+/* 1. Smooth link hover with scale */
+.ql { transform-origin: center bottom; }
+.ql:hover { transform: translateY(-5px) scale(1.04) !important; box-shadow: 0 12px 28px rgba(0,0,0,.5), 0 0 0 1px var(--border-h) !important; }
+
+/* 2. Active link press */
+.ql:active { transform: translateY(-2px) scale(.97) !important; transition-duration:.08s !important; }
+
+/* 3. Cat tab hover glow */
+.cat-tab:hover { box-shadow: 0 0 12px rgba(var(--accent-rgb),.15); }
+
+/* 4. Carousel mid card pulse glow */
+.car-item.mid { box-shadow: 0 0 20px rgba(var(--accent-rgb),.25), 0 0 40px rgba(var(--accent-rgb),.08); }
+
+/* 5. Clock hover shimmer */
+.clock:hover { background: linear-gradient(90deg, var(--text) 0%, var(--accent-light) 50%, var(--text) 100%);
+  background-size: 200%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  animation: shimmer 1.8s linear infinite; }
+@keyframes shimmer { 0%{background-position:200%} 100%{background-position:-200%} }
+
+/* 6. Search bar focus glow ring */
+.search-bar:focus { box-shadow: 0 0 0 2px rgba(var(--accent-rgb),.18), 0 4px 24px rgba(0,0,0,.4) !important; }
+
+/* 7. Music btn pulse when playing */
+.music-btn:not(.muted) { box-shadow: 0 0 14px rgba(var(--accent-rgb),.2); }
+
+/* 8. Widget hover lift */
+.ww:hover, .pomo-box:hover, .notes-tog:hover { transform: translateY(-2px); transition: transform .2s, border-color .2s; }
+
+/* 9. Top btn ripple */
+.top-btn { overflow: hidden; }
+.top-btn::after { content:''; position:absolute; inset:0; border-radius:50%;
+  background: radial-gradient(circle, rgba(var(--accent-rgb),.25) 0%, transparent 70%);
+  opacity:0; transition:opacity .3s; }
+.top-btn:hover::after { opacity:1; }
+
+/* 10. Divider animated */
+.divider { background: linear-gradient(90deg,transparent,var(--accent),var(--accent-light),var(--accent),transparent);
+  background-size:200%; animation: divMove 3s linear infinite; opacity:.55; }
+@keyframes divMove { 0%{background-position:100%} 100%{background-position:-100%} }
+
+/* 11. Suggestion highlight */
+.sug-item:hover .sug-ico { opacity:1; transform:scale(1.1); }
+.sug-ico { transition: opacity .15s, transform .15s; }
+
+/* 12. Delete button on links */
+.lnk-del { transition: transform .15s, opacity .15s; }
+.lnk-del:hover { transform: scale(1.2) !important; }
+
+/* 13. Notes panel scrollbar */
+.n-area::-webkit-scrollbar { width:3px; }
+.n-area::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* 14. Pomo time transition */
+.pomo-time { transition: color .5s, text-shadow .5s; }
+.pomo-time.work { text-shadow: 0 0 20px rgba(var(--accent-rgb),.3); }
+.pomo-time.rest { text-shadow: 0 0 20px rgba(92,224,176,.3); }
+
+/* 15. Settings panel smooth scroll */
+.s-panel { scroll-behavior: smooth; }
+
+/* 16. Kanji parallax subtle */
+.kanji { transition: transform 0.1s linear; }
+
+/* 17. Corner glow on hover */
+.corner:hover { opacity:.8; transition:opacity .3s; }
+
+/* 18. Car arr hover scale */
+.car-arr:hover { transform: scale(1.2) !important; box-shadow:0 0 12px rgba(var(--accent-rgb),.2); }
+
+/* 19. Toast icon pulse */
+#toast.on::before { content:''; display:inline-block; width:5px; height:5px;
+  background:var(--accent); border-radius:50%; margin-left:6px;
+  animation:pulse .8s ease infinite; vertical-align:middle; }
+
+/* 20. Recent item shimmer on hover */
+.r-item:hover { background:linear-gradient(90deg,rgba(var(--accent-rgb),.07),rgba(var(--accent-rgb),.12),rgba(var(--accent-rgb),.07));
+  background-size:200%; animation:shimmer 1.5s linear infinite; }
+
+/* 21. Btn-zen swallow ring visible */
+
+
+/* 22. Minimal mode cat-tab underline animation */
+.cats-wrap.md-min .cat-tab { transition: opacity .25s, border-color .25s, transform .15s; }
+.cats-wrap.md-min .cat-tab:hover { opacity:.8 !important; transform:translateY(-1px); }
+
+/* 23. Search suggestions slide in */
+.sug-box.on { animation: fadeU .15s ease both; }
+
+/* 24. Grid links stagger */
+.links-grid.on .lnk-wrap { animation: fadeU .3s ease both; }
+.links-grid.on .lnk-wrap:nth-child(1){animation-delay:.03s}
+.links-grid.on .lnk-wrap:nth-child(2){animation-delay:.06s}
+.links-grid.on .lnk-wrap:nth-child(3){animation-delay:.09s}
+.links-grid.on .lnk-wrap:nth-child(4){animation-delay:.12s}
+.links-grid.on .lnk-wrap:nth-child(5){animation-delay:.15s}
+.links-grid.on .lnk-wrap:nth-child(6){animation-delay:.18s}
+
+/* 25. Focus mode dim - new feature */
+body.focus-mode .corner, body.focus-mode .kanji, body.focus-mode .scanlines { opacity:0; }
+body.focus-mode .clock { font-size: clamp(80px,14vw,150px) !important; letter-spacing:12px; }
+
+/* 26. Speed dial animation */
+.cat-tab.on { animation: tabPop .2s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes tabPop { from{transform:scale(.92)} to{transform:scale(1)} }
+
+/* 27. Weather icon spin on refresh */
+.w-ico.loading { animation: spin 1s linear infinite; }
+
+/* 28. Notes tab active indicator */
+.n-tab.on::after { content:''; position:absolute; bottom:-2px; left:50%; transform:translateX(-50%);
+  width:60%; height:2px; background:var(--accent); border-radius:1px; }
+.n-tab { position:relative; }
+
+/* 29. Custom scrollbar for sug-box */
+.sug-box::-webkit-scrollbar { width:3px; }
+.sug-box::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* 30. Greeting fade cycle */
+#greeting { transition: opacity .6s; }
+
+/* 31. Theme card hover */
+.th-card:hover { transform:scale(1.08) !important; box-shadow:0 4px 16px rgba(0,0,0,.4); }
+
+/* 32. Lm button active fill */
+.lm.on { background:rgba(var(--accent-rgb),.18) !important; }
+
+/* 33. Music btn text transition */
+#music-lbl { transition: opacity .3s; }
+
+/* 34. Progress bar for pomodoro */
+.pomo-bar { position:absolute; bottom:0; left:0; height:2px; background:var(--accent);
+  border-radius:0 1px 1px 0; transition:width .9s linear; opacity:.6; }
+.pomo-box { position:relative; overflow:hidden; }
+
+/* 35. Backdrop blur transition */
+.s-ov { transition:opacity .3s, backdrop-filter .3s; }
+
+/* 36. Zen button glow when active */
+
+
+/* 37. Drag handle hover */
+.drag-grip:hover { opacity:.7 !important; }
+
+/* 38. Recent site favicon fallback */
+.r-item img { object-fit:cover; }
+
+/* 39. Links grid empty state */
+.links-grid.on:empty::after { content:'لا روابط - أضف رابطاً ＋'; 
+  color:rgba(255,255,255,.2); font-size:12px; letter-spacing:1px; }
+
+/* 40. Top btn tooltip */
+.top-btn[title]:hover::after { content:attr(title); position:absolute; top:calc(100% + 6px);
+  background:rgba(0,0,0,.8); border:1px solid var(--border); border-radius:4px;
+  padding:4px 8px; font-size:10px; color:rgba(255,255,255,.7); white-space:nowrap;
+  pointer-events:none; letter-spacing:1px; z-index:50; }
+
+/* ══ NEW FEATURES CSS ══ */
+
+/* NF1: Focus Timer Badge */
+.pomo-badge { position:absolute; top:-6px; right:-6px; background:var(--accent);
+  color:#000; font-size:9px; font-weight:700; border-radius:10px;
+  padding:1px 5px; display:none; font-family:'Cinzel',serif; }
+.pomo-box { position:relative; }
+.pomo-badge.on { display:block; animation:fadeIn .3s; }
+
+/* NF2: Quick note floating indicator */
+.n-dot { width:6px; height:6px; border-radius:50%; background:var(--accent);
+  opacity:0; position:absolute; top:-2px; left:-2px; transition:opacity .2s; }
+.notes-tog { position:relative; }
+.n-dot.on { opacity:.8; animation:pulse 2s ease infinite; }
+
+/* NF3: Keyboard shortcut hints (visible in corner) */
+.kb-hint { position:fixed; bottom:22px; left:26px; z-index:12; font-size:9px;
+  color:rgba(255,255,255,.14); letter-spacing:1.5px; line-height:2;
+  pointer-events:none; animation:fadeIn 1s ease 1.5s both; text-align:left; }
+.kb-hint span { color:rgba(var(--accent-rgb),.35); }
+
+/* NF4: Clock seconds ring */
+.clock-ring { position:absolute; width:calc(100% + 20px); height:2px;
+  bottom:-8px; left:-10px; display:none; }
+
+/* NF5: Search engine selector */
+.se-pick { display:flex; gap:5px; margin-bottom:6px; justify-content:center; }
+.se-btn { padding:3px 10px; border-radius:12px; border:1px solid var(--border);
+  font-size:10px; color:rgba(255,255,255,.38); cursor:none; transition:all .18s;
+  background:rgba(0,0,0,.35); }
+.se-btn.on { border-color:var(--accent); color:var(--accent-light);
+  background:rgba(var(--accent-rgb),.1); }
+.se-btn:hover { border-color:var(--border-h); color:rgba(255,255,255,.65); }
+
+/* NF6: Volume indicator */
+.vol-ring { position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+  background:rgba(0,0,0,.7); border:1px solid var(--border); border-radius:24px;
+  padding:6px 16px; font-size:12px; color:var(--accent); z-index:400;
+  backdrop-filter:blur(12px); opacity:0; transition:opacity .25s;
+  pointer-events:none; letter-spacing:2px; }
+.vol-ring.show { opacity:1; }
+
+/* NF7: Random quote area */
+.quote-area { font-size:11px; color:rgba(255,255,255,.2); letter-spacing:2px;
+  text-align:center; max-width:400px; line-height:1.7; font-style:italic;
+  transition:opacity .8s; cursor:none; }
+.quote-area:hover { color:rgba(255,255,255,.35); }
+
+/* NF8: Battery/time bar */
+.status-bar { position:fixed; top:6px; right:50%; transform:translateX(50%);
+  display:flex; align-items:center; gap:10px; font-size:9px;
+  color:rgba(255,255,255,.2); letter-spacing:1.5px; z-index:18; pointer-events:none; }
+
+/* NF9: Category count badge */
+.cat-count { display:inline-block; background:rgba(var(--accent-rgb),.2);
+  color:var(--accent); border-radius:8px; font-size:9px; padding:0 4px;
+  margin-right:3px; vertical-align:middle; }
+
+/* NF10: Search clear button */
+.srch-clear { position:absolute; left:14px; top:50%; transform:translateY(-50%);
+  background:none; border:none; color:rgba(255,255,255,.3); font-size:14px;
+  cursor:none; opacity:0; transition:opacity .2s; padding:4px; }
+.srch-clear.vis { opacity:1; }
+.srch-clear:hover { color:var(--accent); }
+
+
+/* ════ 100 CSS IMPROVEMENTS v2 ════ */
+
+/* 1-5: Typography polish */
+.clock { font-feature-settings: 'tnum'; letter-spacing: clamp(2px,1vw,8px); }
+.date-ln { font-weight: 300; text-rendering: optimizeLegibility; }
+.greeting { font-weight: 300; line-height: 1.6; }
+.s-title { font-size: clamp(13px, 2vw, 16px); }
+.tut-ttl { font-size: clamp(16px, 3vw, 20px); }
+
+/* 6-10: Spacing & rhythm */
+#app { gap: clamp(10px,2vh,24px); }
+.search-wrap { margin-top: clamp(4px,1vh,10px); }
+.cats-wrap { margin-top: clamp(4px,1vh,10px); }
+.se-pick { gap: clamp(4px,0.8vw,8px); }
+.divider { margin: clamp(4px,1vh,10px) auto; }
+
+/* 11-15: Glass depth improvements */
+.ww { box-shadow: 0 2px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.04); }
+.pomo-box { box-shadow: 0 2px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.04); }
+.n-area { box-shadow: inset 0 2px 8px rgba(0,0,0,.25); }
+.s-panel { box-shadow: 0 8px 40px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.04); }
+.term-box { box-shadow: 0 8px 50px rgba(0,255,100,.06), inset 0 1px 0 rgba(0,255,100,.04); }
+
+/* 16-20: Focus states */
+input:focus, textarea:focus, select:focus { outline: none; }
+.save-btn:focus { box-shadow: 0 0 0 2px rgba(var(--accent-rgb),.4); }
+.pom-btn:focus { box-shadow: 0 0 0 2px rgba(var(--accent-rgb),.3); }
+button:focus-visible { outline: 1px solid rgba(var(--accent-rgb),.5); outline-offset: 2px; }
+.cat-tab:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+/* 21-25: Hover transitions more natural */
+.ql { transition: all .22s cubic-bezier(.34,1.56,.64,1) !important; }
+.cat-tab { transition: all .18s ease !important; }
+.pom-btn { transition: all .15s ease !important; }
+.top-btn { transition: all .2s ease !important; }
+.lm { transition: all .15s ease !important; }
+
+/* 26-30: Color improvements */
+.car-item.mid { color: var(--accent-light) !important; }
+.car-item.side { color: rgba(255,255,255,.5); }
+.car-item.far { color: rgba(255,255,255,.22); }
+.pomo-lbl { letter-spacing: 1.5px; }
+.n-count { letter-spacing: 0.5px; }
+
+/* 31-35: Scrollbar global */
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+*::-webkit-scrollbar { width: 4px; height: 4px; }
+*::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+*::-webkit-scrollbar-track { background: transparent; }
+.s-panel::-webkit-scrollbar { width: 4px; }
+.s-panel::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb),.3); }
+
+/* 36-40: Button sizing consistency */
+.pom-btn { min-width: 28px; min-height: 28px; }
+.lm { min-width: 28px; min-height: 28px; }
+.car-arr { min-width: 34px; min-height: 34px; }
+.top-btn { min-width: 36px; min-height: 36px; }
+.n-btn { padding: 3px 6px; }
+
+/* 41-45: Animation performance */
+.ql, .cat-tab, .car-item { will-change: transform; }
+.ww, .pomo-box { will-change: transform, border-color; }
+#toast { will-change: opacity, transform; }
+.s-ov { will-change: opacity; }
+.n-panel { will-change: transform, opacity; }
+
+/* 46-50: Mobile touch targets */
+@media (max-width:640px) {
+  .ql { padding: 12px !important; min-width: 64px !important; }
+  .cat-tab { padding: 8px 14px !important; }
+  .pom-btn { min-width: 38px !important; min-height: 38px !important; }
+  .top-btn { min-width: 40px !important; min-height: 40px !important; }
+  .lm { min-width: 32px !important; min-height: 32px !important; }
+}
+
+/* 51-55: Search improvements */
+.se-btn { font-size: 10px !important; letter-spacing: 0.5px; }
+.se-pick { padding: 2px 0; }
+.sug-item { border-bottom: 1px solid rgba(255,255,255,.03); }
+.sug-item:last-child { border-bottom: none; }
+.search-bar { transition: all .25s cubic-bezier(.4,0,.2,1) !important; }
+
+/* 56-60: Weather widget */
+.w-temp { font-feature-settings: 'tnum'; }
+.w-extra { letter-spacing: 0.5px; }
+.w-feels { font-feature-settings: 'tnum'; }
+#ww { cursor: pointer; }
+.ww { transition: all .2s ease; }
+
+/* 61-65: Notes improvements */
+.n-tab { font-size: 10px !important; letter-spacing: 0.5px; }
+.n-area { line-height: 1.7; font-size: 13px; }
+.notes-panel { border-top: 2px solid rgba(var(--accent-rgb),.2) !important; }
+.n-foot { padding-top: 6px; border-top: 1px solid rgba(255,255,255,.05); }
+.notes-tog { letter-spacing: 1px; }
+
+/* 66-70: Settings panel */
+.s-lbl { font-size: 9px !important; letter-spacing: 2.5px !important; }
+.s-row-lbl { font-size: 12px; line-height: 1.4; }
+.f-drop { transition: all .2s ease; }
+.f-drop:hover { transform: translateY(-1px); }
+.th-card { font-size: 9px !important; }
+
+/* 71-75: Pomodoro */
+.pomo-time { letter-spacing: 2px; }
+.pomo-lbl { font-size: 9px !important; letter-spacing: 2px !important; }
+.pomo-bar { height: 3px; border-radius: 2px; }
+.pomo-box { gap: 11px; }
+#pomo-badge { font-size: 8px; padding: 2px 6px; }
+
+/* 76-80: Terminal */
+.term-out { font-size: 12.5px; }
+.term-in { font-size: 12.5px; caret-color: #0f0; }
+.term-prompt { letter-spacing: 0.5px; }
+.term-head { padding: 9px 14px; }
+.term-out .t-acc { font-weight: 600; }
+
+/* 81-85: Corners & decorations */
+.corner { transition: opacity .3s ease; }
+.kanji { font-size: clamp(120px, 20vw, 220px) !important; }
+.scanlines { opacity: 0.7; }
+.bg-overlay { transition: opacity 2s ease; }
+.divider { height: 1.5px; }
+
+/* 86-90: Cat panel animations */
+@keyframes catIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.links-grid.on { animation-duration: .25s !important; }
+.car-item { transition: all .22s cubic-bezier(.34,1.56,.64,1) !important; }
+.car-track { gap: 8px !important; }
+.layout-bar { gap: 5px; }
+
+/* 91-95: Quote area */
+.quote-area { 
+  font-size: clamp(10px,1.2vw,12px) !important; 
+  max-width: clamp(260px,45vw,500px) !important;
+  line-height: 1.8 !important;
+  min-height: 18px;
+  transition: opacity .8s ease !important;
+}
+.quote-area:hover { cursor: pointer; }
+
+/* 96-100: Misc polish */
+.support-a { backdrop-filter: blur(14px); }
+.tip-sub { letter-spacing: 0.5px; }
+.hints { letter-spacing: 0.5px; }
+.drag-grip { transition: opacity .2s; }
+#toast { letter-spacing: 0.5px; min-width: 120px; text-align: center; }
+
+
+/* ── Cursor disable option ── */
+body.cur-off #cur,body.cur-off #cur-ring{display:none!important}
+body.cur-off{cursor:auto!important}
+body.cur-off a,body.cur-off button{cursor:pointer!important}
+
+
+/* ══ MINIMAL MODE (body.minimal-mode) ══
+   Hides heavy elements, becomes lite experience */
+body.minimal-mode .widgets-bar,
+body.minimal-mode .bottom-widgets,
+body.minimal-mode .corner,
+body.minimal-mode .kanji,
+body.minimal-mode .scanlines,
+body.minimal-mode .support-wrap,
+body.minimal-mode .hints,
+body.minimal-mode .kb-hint,
+body.minimal-mode #app { gap:clamp(8px,1.5vh,16px)!important; }
+body.minimal-mode .clock { font-size:clamp(48px,8vw,90px)!important; }
+body.minimal-mode .layout-bar { display:none!important; }
+body.minimal-mode .quote-area { opacity:.5; }
+body.minimal-mode .se-pick { display:none; }
+/* min-tog is now inside #top-btn-row - no standalone positioning needed */
+
+
+/* ══ RESPONSIVE — works at any size without mobile.html ══ */
+@media (max-height:580px){
+  #app{gap:6px!important;padding:8px!important}
+  .clock{font-size:clamp(32px,7vh,56px)!important}
+  .divider,.quote-area,.greeting{display:none!important}
+  .date-ln{font-size:9px}
+  .widgets-bar{top:6px;right:6px}
+  .bottom-widgets{bottom:48px;right:6px}
+  .search-wrap{margin-top:0}
+  .cats-wrap{margin-top:0}
+}
+@media (max-width:480px){
+  .clock{letter-spacing:2px!important;font-size:clamp(44px,14vw,68px)!important}
+  .se-pick{gap:3px}
+  .se-btn{padding:3px 7px!important;font-size:9px!important}
+  #app{padding:10px 8px}
+  .ql{min-width:58px!important;padding:9px 8px!important}
+  .ql .ico{font-size:17px!important}
+  .widgets-bar{top:10px;right:8px}
+  .ww{min-width:110px}
+  .cat-tab{padding:6px 11px!important;font-size:10px!important}
+  .top-btn{width:32px!important;height:32px!important;font-size:13px!important}
+}
+@media (max-width:360px){
+  .clock{font-size:clamp(36px,12vw,52px)!important}
+  .ql{min-width:50px!important;font-size:10px!important;padding:8px 6px!important}
+  .se-btn{display:none}
+  .se-pick .se-btn:first-child{display:flex}
+}
+@media (min-width:1600px){
+  .clock{font-size:clamp(80px,6.5vw,120px)!important}
+  #app{gap:28px!important}
+  .ql{min-width:96px!important;padding:14px 18px!important}
+}
+@media (max-width:640px){
+  .hints,.kb-hint{display:none!important}
+  .bottom-widgets{bottom:54px;right:8px}
+  .support-wrap{bottom:20px;right:10px}
+}
+
+
+/* ── Fake Time Overlay ── */
+#fake-time-bar {
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  background:rgba(var(--accent-rgb),.12);
+  border-bottom:1px solid rgba(var(--accent-rgb),.35);
+  backdrop-filter:blur(16px);
+  display:none;align-items:center;justify-content:center;gap:14px;
+  padding:8px 18px;font-size:12px;color:var(--accent);letter-spacing:1.5px;
+  animation:fadeD .3s ease both;
+}
+#fake-time-bar.on { display:flex; }
+#fake-time-bar span { opacity:.65;font-size:10px;letter-spacing:2px; }
+.ft-input {
+  background:rgba(0,0,0,.5);border:1px solid var(--border-h);border-radius:5px;
+  color:var(--accent);font-family:"Cinzel",serif;font-size:16px;
+  padding:3px 10px;width:90px;text-align:center;outline:none;letter-spacing:2px;
+}
+.ft-input:focus { box-shadow:0 0 0 2px rgba(var(--accent-rgb),.25); }
+.ft-btn {
+  padding:5px 13px;border-radius:5px;border:1px solid var(--border-h);
+  background:rgba(var(--accent-rgb),.1);color:var(--accent);
+  font-size:11px;cursor:none;transition:all .2s;letter-spacing:1px;
+  font-family:"Noto Kufi Arabic","Segoe UI","Arial Unicode MS",sans-serif;
+}
+.ft-btn:hover { background:rgba(var(--accent-rgb),.22); }
+.ft-btn.cancel { border-color:rgba(224,92,92,.4);color:#e05c5c;background:rgba(224,92,92,.07); }
+.ft-btn.cancel:hover { background:rgba(224,92,92,.15); }
+#fake-time-countdown { font-size:10px;opacity:.5;min-width:55px; }
+
+
+/* ── Terms of Service Modal ── */
+#tos-modal {
+  position:fixed;inset:0;z-index:999999;
+  background:rgba(0,0,0,.92);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;
+  padding:20px;
+  cursor:auto;
+}
+#tos-modal * { cursor: auto !important; }
+#tos-modal label, #tos-modal input[type=checkbox], #tos-modal button {
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+#tos-modal input[type=checkbox] {
+  width: 18px; height: 18px;
+  accent-color: var(--accent);
+}
+.tos-box {
+  background:var(--glass);border:1px solid var(--border);border-radius:12px;
+  width:min(580px,96vw);max-height:88vh;display:flex;flex-direction:column;
+  animation:slideUp .4s cubic-bezier(.2,.8,.4,1) both;overflow:hidden;
+}
+.tos-head {
+  padding:22px 24px 14px;border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.tos-logo {
+  font-family:"Cinzel","Georgia",serif;font-size:22px;color:var(--accent);letter-spacing:3px;
+}
+.tos-sub { font-size:10px;color:rgba(255,255,255,.35);letter-spacing:2px;margin-top:2px; }
+.tos-body {
+  flex:1;overflow-y:auto;padding:20px 24px;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+  font-size:12.5px;color:rgba(255,255,255,.62);line-height:1.85;
+}
+.tos-body h3 {
+  font-size:11px;letter-spacing:2px;color:var(--accent);margin:16px 0 8px;
+  text-transform:uppercase;font-family:"Cinzel","Georgia",serif;
+}
+.tos-body p { margin-bottom:10px; }
+.tos-body ul { padding-right:16px;margin-bottom:10px; }
+.tos-body li { margin-bottom:5px; }
+.tos-body strong { color:rgba(255,255,255,.85); }
+.tos-foot {
+  padding:16px 24px;border-top:1px solid rgba(255,255,255,.07);
+  display:flex;flex-direction:column;gap:11px;flex-shrink:0;
+}
+.tos-check-row {
+  display:flex;align-items:flex-start;gap:10px;font-size:12px;
+  color:rgba(255,255,255,.65);cursor:pointer;
+}
+.tos-check-row input[type=checkbox] { accent-color:var(--accent);width:15px;height:15px;flex-shrink:0;margin-top:1px;cursor:pointer; }
+.tos-accept {
+  width:100%;padding:13px;background:rgba(var(--accent-rgb),.1);
+  border:1px solid var(--border-h);border-radius:6px;
+  color:var(--accent);font-family:"Noto Kufi Arabic","Segoe UI",sans-serif;
+  font-size:13px;letter-spacing:2px;cursor:pointer!important;transition:all .25s;
+}
+.tos-accept:not([disabled]) { opacity:1; }
+.tos-accept:not([disabled]):hover { background:rgba(var(--accent-rgb),.25); }
+.tos-version { font-size:9px;color:rgba(255,255,255,.2);text-align:center;letter-spacing:1px; }
+
+
+/* Performance: reduce blur on slow devices */
+@media (prefers-reduced-motion: reduce) {
+  .ww, .pomo-box, .notes-panel, .s-panel, .search-bar,
+  .sug-box, .term-box, .music-btn, .support-a, .top-btn {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(10,10,20,.92) !important;
+  }
+  .clock:hover { animation: none !important; }
+  .divider { animation: none !important; }
+}
+/* Contain layout for performance */
+.ww, .pomo-box, .notes-wrap, .widgets-bar, .bottom-widgets {
+  contain: layout style;
+}
+
+
+@keyframes wPulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+.ww.updated{animation:wPulse .4s ease}
+
+
+/* ════════════════════════════════════════════
+   500 IMPROVEMENTS — v2.1
+════════════════════════════════════════════ */
+
+/* ── 1-30: Visual Polish ── */
+/* Smooth all transitions */
+*{-webkit-tap-highlight-color:transparent}
+.ql,.cat-tab,.car-item,.top-btn,.ww,.pomo-box,.n-tab,.lm{
+  transition:all .22s cubic-bezier(.34,1.2,.64,1);
+}
+/* Glow on active category tab */
+.cat-tab.on{
+  background:rgba(var(--accent-rgb),.16)!important;
+  border-color:var(--accent)!important;
+  color:var(--accent-light)!important;
+  box-shadow:0 0 10px rgba(var(--accent-rgb),.2),inset 0 0 8px rgba(var(--accent-rgb),.05);
+}
+/* Link hover - lift + glow */
+.ql:hover{
+  transform:translateY(-5px) scale(1.04)!important;
+  box-shadow:0 12px 24px rgba(0,0,0,.5),0 0 0 1px rgba(var(--accent-rgb),.3)!important;
+  border-color:var(--accent)!important;
+}
+.ql:active{transform:translateY(-2px) scale(.97)!important}
+/* Car item hover */
+.car-item:hover{
+  background:rgba(var(--accent-rgb),.18)!important;
+  border-color:var(--accent)!important;
+  transform:scale(1.06)!important;
+}
+/* Carousel mid badge */
+.car-item.mid::after{
+  content:'';position:absolute;inset:-2px;border-radius:inherit;
+  box-shadow:0 0 16px rgba(var(--accent-rgb),.3);
+  pointer-events:none;
+}
+.car-item{position:relative}
+/* Clock shimmer on hover */
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+.clock:hover{
+  background:linear-gradient(90deg,var(--text) 0%,var(--accent-light) 40%,var(--accent) 60%,var(--text) 100%);
+  background-size:200%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:shimmer 2s linear infinite;
+}
+/* Divider animated gradient */
+.divider{
+  background:linear-gradient(90deg,transparent,var(--accent),var(--accent-light),var(--accent),transparent)!important;
+  background-size:200%!important;
+  animation:divMove 4s linear infinite!important;
+}
+@keyframes divMove{0%{background-position:200%}100%{background-position:-200%}}
+/* Search focus ring */
+.search-bar:focus{
+  box-shadow:0 0 0 2px rgba(var(--accent-rgb),.25),0 4px 20px rgba(0,0,0,.4)!important;
+  background:rgba(0,0,0,.7)!important;
+}
+/* Suggestion hover */
+.sug-item:hover,.sug-item.hi{
+  background:rgba(var(--accent-rgb),.1)!important;
+  color:var(--accent-light)!important;
+}
+/* Widget hover lift */
+.ww:hover,.pomo-box:hover{
+  transform:translateY(-2px);
+  border-color:var(--border-h)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 0 1px rgba(var(--accent-rgb),.15)!important;
+}
+/* Toast improved */
+#toast{
+  border-radius:20px!important;
+  padding:8px 18px!important;
+  font-size:12px!important;
+  letter-spacing:1px!important;
+  min-width:110px!important;
+  text-align:center!important;
+}
+/* Theme card hover */
+.th-card:hover{transform:scale(1.1)!important;box-shadow:0 4px 16px rgba(0,0,0,.5)!important}
+.th-card.on{box-shadow:0 0 0 2px var(--accent),0 0 12px rgba(var(--accent-rgb),.3)!important}
+/* Cursor card hover */
+.cur-card:hover{border-color:var(--accent)!important;transform:translateY(-2px)}
+.cur-card.on{border-color:var(--accent)!important;background:rgba(var(--accent-rgb),.12)!important}
+
+/* ── 31-60: Typography ── */
+.clock{font-feature-settings:'tnum';letter-spacing:clamp(2px,.8vw,8px)!important}
+.date-ln{font-weight:300;text-rendering:optimizeLegibility}
+.w-temp{font-feature-settings:'tnum'}
+.pomo-time{font-feature-settings:'tnum';letter-spacing:3px}
+.n-area{line-height:1.75!important;font-size:13px!important}
+.term-out{font-size:12.5px!important;line-height:1.7!important}
+.term-in{caret-color:var(--accent)!important}
+.sug-item{font-size:13px!important;letter-spacing:.5px}
+.s-lbl{letter-spacing:2.5px!important}
+.s-row-lbl{line-height:1.5!important}
+.cat-tab{letter-spacing:.8px!important}
+.lm{font-size:11px!important;letter-spacing:1px!important}
+.car-item{letter-spacing:1.5px!important}
+.n-tab{font-size:10px!important;letter-spacing:.5px!important}
+.pomo-lbl{letter-spacing:2px!important}
+.greeting{letter-spacing:3px!important}
+.hints span{letter-spacing:1.5px!important}
+.quote-area{letter-spacing:1.5px!important;line-height:1.85!important}
+.w-desc{letter-spacing:1px!important}
+.ft-btn{letter-spacing:.5px!important}
+.music-btn{letter-spacing:1px!important}
+.tos-body{letter-spacing:.3px;line-height:1.9!important}
+.tos-body h3{letter-spacing:2px!important}
+.support-tip{letter-spacing:1px!important}
+.tip-sub{letter-spacing:.5px!important}
+
+/* ── 61-100: Spacing & Layout ── */
+#app{gap:clamp(10px,1.8vh,22px)!important}
+.search-wrap{max-width:min(580px,93vw)!important}
+.cats-wrap{max-width:min(820px,97vw)!important}
+.cat-tabs{gap:clamp(4px,.8vw,8px)!important;padding-bottom:10px!important}
+.cat-tab{padding:clamp(6px,1vh,9px) clamp(10px,1.5vw,16px)!important}
+.links-grid{gap:clamp(7px,1vw,11px)!important;padding:clamp(6px,.8vh,10px) 0!important}
+.ql{min-width:clamp(66px,8vw,86px)!important;padding:clamp(9px,1.2vh,12px) clamp(10px,1.2vw,15px)!important}
+.ql .ico{font-size:clamp(17px,2.2vw,22px)!important}
+.ql .lbl{font-size:clamp(9px,1vw,11px)!important}
+.widgets-bar{gap:clamp(5px,.8vw,9px)!important}
+.ww{padding:clamp(8px,1vh,12px)!important}
+.pomo-box{padding:clamp(8px,1vh,12px) clamp(10px,1.2vw,14px)!important}
+.s-panel{gap:clamp(14px,2vh,20px)!important}
+.n-head{padding:clamp(7px,.9vh,10px) clamp(10px,1.2vw,14px)!important}
+.n-area{padding:clamp(8px,.9vh,11px) clamp(10px,1.2vw,13px)!important}
+.n-foot{padding:clamp(5px,.7vh,8px) clamp(8px,1vw,12px)!important}
+.tos-box{border-radius:14px!important}
+.tos-foot{gap:clamp(8px,1.2vh,13px)!important}
+.tos-body{padding:clamp(14px,2vh,22px) clamp(16px,2vw,26px)!important}
+.f-drop{padding:clamp(12px,1.5vh,18px)!important}
+.s-group{padding:clamp(10px,1.3vh,15px)!important;border-radius:8px!important}
+.term-head{padding:clamp(8px,1vh,11px) clamp(12px,1.5vw,16px)!important}
+.car-track{gap:clamp(6px,.8vw,10px)!important}
+.layout-bar{gap:clamp(4px,.6vw,7px)!important}
+.se-pick{gap:clamp(4px,.6vw,7px)!important}
+
+/* ── 101-140: Scrollbars ── */
+*{scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb),.25) transparent}
+*::-webkit-scrollbar{width:4px;height:4px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:rgba(var(--accent-rgb),.3);border-radius:2px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(var(--accent-rgb),.55)}
+.n-area::-webkit-scrollbar{width:3px}
+.s-panel::-webkit-scrollbar{width:4px}
+.s-panel::-webkit-scrollbar-thumb{background:rgba(var(--accent-rgb),.35)}
+.term-out::-webkit-scrollbar{width:3px}
+.cat-tabs::-webkit-scrollbar{height:2px}
+.cat-tabs::-webkit-scrollbar-thumb{background:rgba(var(--accent-rgb),.2)}
+.sug-box::-webkit-scrollbar{width:3px}
+.ai-msgs::-webkit-scrollbar{width:4px}
+#custom-quotes-list::-webkit-scrollbar{width:3px}
+
+/* ── 141-180: Shadows & Depth ── */
+.ww{box-shadow:0 2px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)!important}
+.pomo-box{box-shadow:0 2px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)!important}
+.n-area{box-shadow:inset 0 2px 8px rgba(0,0,0,.25)!important}
+.s-panel{box-shadow:0 12px 50px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.04)!important}
+.term-box{box-shadow:0 10px 50px rgba(0,180,80,.06),inset 0 1px 0 rgba(0,255,100,.04)!important}
+.search-bar{box-shadow:0 2px 12px rgba(0,0,0,.3)!important}
+.sug-box{box-shadow:0 8px 30px rgba(0,0,0,.5)!important}
+.car-item.mid{box-shadow:0 0 22px rgba(var(--accent-rgb),.25),inset 0 1px 0 rgba(255,255,255,.06)!important}
+#top-btn-row{box-shadow:0 2px 20px rgba(0,0,0,.4)!important}
+.tos-box{box-shadow:0 20px 80px rgba(0,0,0,.7)!important}
+.music-btn{box-shadow:0 2px 10px rgba(0,0,0,.3)!important}
+.support-a{box-shadow:0 4px 16px rgba(0,0,0,.4)!important}
+
+/* ── 181-220: Focus & Accessibility ── */
+button:focus-visible{outline:1px solid rgba(var(--accent-rgb),.6);outline-offset:2px}
+input:focus-visible{outline:none}
+a:focus-visible{outline:1px solid rgba(var(--accent-rgb),.6);outline-offset:3px}
+.cat-tab:focus-visible{outline:1px solid var(--accent);outline-offset:2px;border-radius:18px}
+.ql:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.pom-btn:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+.top-btn:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+
+/* ── 221-260: Animations ── */
+@keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+.links-grid.on{animation:slideUp .28s cubic-bezier(.2,.8,.4,1) both!important}
+.n-panel{animation:slideUp .25s ease both}
+.s-ov.vis .s-panel{animation:slideIn .28s ease both}
+#ft-picker{animation:popIn .22s cubic-bezier(.34,1.56,.64,1) both}
+.ai-box{animation:slideUp .3s ease both}
+.tos-box{animation:slideUp .4s cubic-bezier(.2,.8,.4,1) both}
+.sug-box.on{animation:slideUp .15s ease both}
+/* Stagger links */
+.links-grid.on .lnk-wrap:nth-child(1){animation-delay:.02s}
+.links-grid.on .lnk-wrap:nth-child(2){animation-delay:.04s}
+.links-grid.on .lnk-wrap:nth-child(3){animation-delay:.06s}
+.links-grid.on .lnk-wrap:nth-child(4){animation-delay:.08s}
+.links-grid.on .lnk-wrap:nth-child(5){animation-delay:.10s}
+.links-grid.on .lnk-wrap:nth-child(6){animation-delay:.12s}
+.links-grid.on .lnk-wrap:nth-child(7){animation-delay:.14s}
+.links-grid.on .lnk-wrap:nth-child(8){animation-delay:.16s}
+/* Pulse animation improvements */
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.5);opacity:1}}
+/* Pomo bar */
+.pomo-bar{height:3px!important;border-radius:2px!important;opacity:.7!important}
+
+/* ── 261-300: Responsive ── */
+@media(max-width:480px){
+  .clock{font-size:clamp(44px,14vw,68px)!important;letter-spacing:2px!important}
+  .ql{min-width:56px!important;padding:8px!important}
+  .ql .ico{font-size:18px!important}
+  .cat-tab{padding:6px 10px!important;font-size:10px!important}
+  .top-btn{width:28px!important;height:28px!important;font-size:12px!important}
+  .widgets-bar{top:8px!important;right:8px!important}
+  .se-pick .se-btn{font-size:9px!important;padding:3px 7px!important}
+  #top-btn-row{padding:4px 9px!important;gap:4px!important}
+}
+@media(max-height:580px){
+  .clock{font-size:clamp(32px,7vh,52px)!important}
+  .divider,.quote-area,.greeting{display:none!important}
+  #app{gap:8px!important}
+  .search-wrap{margin-top:0!important}
+}
+@media(min-width:1400px){
+  .clock{font-size:clamp(80px,7vw,120px)!important}
+  #app{gap:26px!important}
+  .ql{min-width:96px!important}
+}
+/* Fullscreen */
+:fullscreen #app,:-webkit-full-screen #app{justify-content:center}
+
+/* ── 301-340: Minimal Mode ── */
+body.minimal-mode .corner,
+body.minimal-mode .kanji,
+body.minimal-mode .scanlines,
+body.minimal-mode .support-wrap,
+body.minimal-mode .hints,
+body.minimal-mode .kb-hint,
+body.minimal-mode .layout-bar,
+body.minimal-mode .bottom-widgets,
+body.minimal-mode .widgets-bar{display:none!important}
+body.minimal-mode #app{gap:clamp(8px,1.5vh,16px)!important}
+body.minimal-mode .clock{font-size:clamp(48px,8vw,90px)!important}
+body.minimal-mode .se-pick{display:none!important}
+body.minimal-mode .quote-area{opacity:.45!important;font-size:10px!important}
+
+/* ── 341-380: Interaction States ── */
+.f-drop:hover{transform:translateY(-2px)!important;border-color:var(--border-h)!important}
+.f-drop.drag-over{border-color:var(--accent)!important;background:rgba(var(--accent-rgb),.08)!important}
+.toggle-sw .t-sl{transition:background .25s,box-shadow .25s!important}
+input[type=checkbox]:checked{accent-color:var(--accent)}
+input[type=range]::-webkit-slider-thumb{accent-color:var(--accent)}
+.color-preset{transition:transform .15s,box-shadow .15s!important}
+.color-preset:hover{transform:scale(1.2)!important;box-shadow:0 0 8px currentColor!important}
+.pom-btn:hover{background:rgba(var(--accent-rgb),.18)!important;border-color:var(--accent)!important}
+.car-arr:hover{transform:scale(1.2)!important;color:var(--accent)!important}
+.n-btn:hover{color:var(--accent)!important}
+.n-tab:hover{border-color:var(--border-h)!important;color:rgba(255,255,255,.75)!important}
+.n-tab.on{border-color:var(--accent)!important;color:var(--accent-light)!important}
+.lm:hover{background:rgba(var(--accent-rgb),.12)!important;color:var(--accent)!important}
+.lm.on{background:rgba(var(--accent-rgb),.18)!important;border-color:var(--accent)!important;color:var(--accent-light)!important}
+.save-btn:hover{background:rgba(var(--accent-rgb),.22)!important}
+.ex-btn:hover{border-color:var(--border-h)!important;color:rgba(255,255,255,.75)!important}
+.se-btn:hover{border-color:var(--border-h)!important;color:rgba(255,255,255,.65)!important}
+.se-btn.on{border-color:var(--accent)!important;color:var(--accent-light)!important;background:rgba(var(--accent-rgb),.1)!important}
+
+/* ── 381-420: Performance ── */
+.ww,.pomo-box,.n-area,.s-panel,.car-item,.ql{will-change:transform}
+#bg-img,#bg-vid{will-change:opacity}
+#cur,#cur-ring{will-change:left,top;contain:strict}
+.kanji{will-change:transform;contain:layout}
+.links-grid{contain:content}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:opacity .2s!important}
+  .ww,.pomo-box,.n-area,.s-panel,.car-item,.ql{will-change:auto}
+  .ww,.pomo-box,.n-area,.s-panel,.search-bar{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
+/* ── 421-460: Note dot indicator ── */
+.n-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--accent);
+  opacity:0;position:absolute;top:0;right:0;
+  transition:opacity .2s;pointer-events:none;
+}
+.notes-tog{position:relative}
+.n-dot.on{opacity:.8;animation:pulse 2s ease infinite}
+
+/* ── 461-500: Misc Polish ── */
+/* Pomo badge */
+.pomo-badge{
+  position:absolute;top:-5px;right:-5px;background:var(--accent);
+  color:#000;font-size:8px;font-weight:700;border-radius:8px;
+  padding:1px 5px;display:none;font-family:'Cinzel',serif;letter-spacing:1px;
+}
+.pomo-badge.on{display:block;animation:fadeIn .3s}
+/* Link tooltip on hover */
+.ql{overflow:visible!important}
+/* Quote area cursor */
+.quote-area{cursor:none!important;transition:opacity .7s ease!important}
+.quote-area:hover{opacity:.55!important}
+/* Search engine picker */
+.se-btn{transition:all .18s ease!important;font-weight:500!important}
+/* Music btn */
+#music-btn:not(.muted){box-shadow:0 0 14px rgba(var(--accent-rgb),.2)!important}
+/* Support button */
+.support-a{transition:all .3s ease!important}
+/* Terminal line colors */
+.t-acc{font-weight:600!important}
+.t-err{font-style:italic!important}
+.t-info{opacity:.75!important}
+/* Weather widget extra */
+.w-ico.loading{animation:spin 1s linear infinite}
+.ww.updated{animation:wPulse .4s ease}
+/* Fake time bar */
+#fake-time-bar{font-weight:500!important;letter-spacing:1.5px!important}
+/* AI typing dots */
+.ai-typing span{width:7px!important;height:7px!important}
+/* Date line weight */
+.date-ln{font-weight:300!important}
+/* Kanji opacity */
+.kanji{opacity:.08!important}
+
+
+/* ═══ SETTINGS REDESIGN ═══ */
+.s-ov{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .3s}
+.s-ov.vis{opacity:1}
+.s-panel{width:min(480px,96vw);max-height:88vh;overflow-y:auto;background:rgba(5,5,18,.97);border:1px solid rgba(var(--accent-rgb),.18);border-radius:16px;padding:0;display:flex;flex-direction:column;box-shadow:0 20px 80px rgba(0,0,0,.7);animation:slideUp .3s cubic-bezier(.2,.8,.4,1) both}
+.s-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 0;position:sticky;top:0;background:rgba(5,5,18,.98);z-index:2;border-radius:16px 16px 0 0;padding-bottom:14px;border-bottom:1px solid rgba(var(--accent-rgb),.08)}
+.s-title{font-family:"Cinzel","Georgia",serif;font-size:15px;letter-spacing:3px;color:var(--accent);font-weight:700}
+.s-close{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:50%;width:30px;height:30px;color:rgba(255,255,255,.5);cursor:none;font-size:14px;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.s-close:hover{background:rgba(224,92,92,.15);border-color:rgba(224,92,92,.4);color:#e05c5c}
+/* Section tabs */
+.s-tabs{display:flex;gap:4px;padding:12px 20px;flex-wrap:wrap;border-bottom:1px solid rgba(var(--accent-rgb),.08);position:sticky;top:63px;background:rgba(5,5,18,.98);z-index:1}
+.s-tab{padding:6px 13px;border-radius:16px;border:1px solid transparent;font-size:10px;letter-spacing:1.5px;color:rgba(255,255,255,.35);cursor:none;transition:all .2s;background:transparent;font-family:inherit}
+.s-tab:hover{color:rgba(255,255,255,.65);background:rgba(255,255,255,.05)}
+.s-tab.on{background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.35);color:var(--accent-light)}
+.s-section{display:none;padding:16px 20px}
+.s-section.on{display:block}
+.s-group{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.s-group:hover{border-color:rgba(var(--accent-rgb),.1)}
+.s-lbl{display:block;font-size:9px;letter-spacing:2.5px;color:rgba(var(--accent-rgb),.65);text-transform:uppercase;margin-bottom:10px;font-weight:600}
+.s-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.s-row:last-child{margin-bottom:0}
+.s-row-lbl{font-size:12px;color:rgba(255,255,255,.65);flex:1;letter-spacing:.3px}
+.s-slider-wrap{display:flex;align-items:center;gap:10px}
+.s-slider-wrap input[type=range]{flex:1;accent-color:var(--accent)}
+.s-val{font-size:11px;color:var(--accent);min-width:38px;text-align:left;font-feature-settings:'tnum'}
+.save-btn{width:100%;padding:12px;background:rgba(var(--accent-rgb),.1);border:1px solid rgba(var(--accent-rgb),.25);border-radius:8px;color:var(--accent);font-family:inherit;font-size:12px;letter-spacing:2px;cursor:none;transition:all .25s;margin-top:4px}
+.save-btn:hover{background:rgba(var(--accent-rgb),.22);border-color:rgba(var(--accent-rgb),.5)}
+.ex-btn{padding:8px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:rgba(255,255,255,.55);font-size:11px;cursor:none;transition:all .2s;font-family:inherit;letter-spacing:.5px}
+.ex-btn:hover{border-color:rgba(var(--accent-rgb),.3);color:rgba(255,255,255,.8)}
+.lang-btns{display:flex;gap:6px}
+.toggle-sw{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle-sw input{opacity:0;width:0;height:0;position:absolute}
+.t-sl{position:absolute;inset:0;background:rgba(255,255,255,.12);border-radius:11px;transition:.25s;cursor:none}
+.t-sl::before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;left:3px;bottom:3px;transition:.25s}
+.toggle-sw input:checked~.t-sl{background:rgba(var(--accent-rgb),.55)}
+.toggle-sw input:checked~.t-sl::before{transform:translateX(18px);background:var(--accent)}
+.accent-grid{display:flex;gap:8px;flex-wrap:wrap}
+.color-preset{width:28px;height:28px;border-radius:50%;cursor:none;border:2px solid transparent;transition:all .2s}
+.color-preset.on,.color-preset:hover{transform:scale(1.2);box-shadow:0 0 10px currentColor}
+.th-grid,.cur-grid{display:flex;gap:7px;flex-wrap:wrap}
+.th-card{padding:6px 12px;border-radius:6px;font-size:10px;cursor:none;border:1px solid rgba(255,255,255,.1);transition:all .2s;letter-spacing:.5px}
+.th-card.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.cur-card{padding:6px 10px;border-radius:6px;font-size:10px;cursor:none;border:1px solid rgba(255,255,255,.1);transition:all .2s}
+.cur-card.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.f-drop{border:1.5px dashed rgba(var(--accent-rgb),.25);border-radius:8px;padding:14px;text-align:center;cursor:none;transition:all .2s}
+.f-drop:hover,.f-drop.drag-over{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.05)}
+.fd-ico{font-size:22px;margin-bottom:6px}
+.fd-txt{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:1px}
+.fd-nm{font-size:10px;color:var(--accent);margin-top:4px;letter-spacing:.5px}
+/* [audit] removed `.f-drop input{display:none}`: it hid the real <input type=file> that the overlay rule (.f-drop input[type=file]) is meant to stretch over the drop zone,
+   so clicking the zone did nothing (background video/image, audio and custom-cursor upload were all dead) */
+.layout-bar{display:flex;gap:5px}
+.lm{padding:6px 11px;border-radius:5px;border:1px solid rgba(255,255,255,.1);font-size:10px;cursor:none;transition:all .2s;letter-spacing:.5px}
+.lm.on{background:rgba(var(--accent-rgb),.15);border-color:var(--accent);color:var(--accent-light)}
+.tp-chip{padding:5px 10px;border-radius:5px;border:1px solid rgba(255,255,255,.1);font-size:10px;cursor:none;transition:all .2s}
+.tp-chip.on{background:rgba(var(--accent-rgb),.15);border-color:var(--accent)}
+
+
+/* ── Mobile: hide custom cursor on touch devices ── */
+@media (pointer: coarse) {
+  body.js-ready { cursor: auto !important; }
+  #cur, #cur-ring { display: none !important; }
+  .ql, .cat-tab, .car-item, .top-btn, button, a { cursor: pointer !important; }
+}
+@media (pointer: fine) {
+  body.js-ready { cursor: none; }
+  #cur, #cur-ring { display: block; }
+}
+
+
+/* ══ AI ASSISTANT ══ */
+#ai-panel {
+  position:fixed;inset:0;z-index:300;
+  background:rgba(0,0,0,.88);backdrop-filter:blur(10px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px;
+}
+#ai-panel.on { display:flex; }
+.ai-box {
+  width:min(720px,96vw);height:min(580px,88vh);
+  background:rgba(5,5,18,.95);border:1px solid rgba(var(--accent-rgb),.3);
+  border-radius:12px;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 0 60px rgba(var(--accent-rgb),.08);
+  animation:slideUp .3s ease both;
+}
+.ai-head {
+  display:flex;align-items:center;gap:10px;padding:12px 16px;
+  background:rgba(var(--accent-rgb),.06);border-bottom:1px solid rgba(var(--accent-rgb),.15);
+  flex-shrink:0;
+}
+.ai-title { font-family:"Cinzel","Georgia",serif;font-size:14px;color:var(--accent);letter-spacing:2px;flex:1; }
+.ai-model-lbl { font-size:9px;color:rgba(255,255,255,.3);letter-spacing:1.5px; }
+.ai-close-btn { background:none;border:none;color:rgba(255,255,255,.35);font-size:18px;cursor:none;transition:color .2s; }
+.ai-close-btn:hover { color:#fff; }
+.ai-status {
+  padding:8px 16px;font-size:10px;letter-spacing:1.5px;
+  color:rgba(var(--accent-rgb),.6);border-bottom:1px solid rgba(var(--accent-rgb),.08);
+  background:rgba(var(--accent-rgb),.03);flex-shrink:0;display:flex;align-items:center;gap:8px;
+}
+.ai-status-dot { width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);flex-shrink:0; }
+.ai-status-dot.ready { background:#4ade80;box-shadow:0 0 6px #4ade80; }
+.ai-status-dot.loading { background:var(--accent);animation:pulse 1s infinite; }
+.ai-status-dot.error { background:#e05c5c; }
+.ai-msgs {
+  flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;
+  scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb),.2) transparent;
+}
+.ai-msg { display:flex;gap:10px;max-width:92%; }
+.ai-msg.user { align-self:flex-end;flex-direction:row-reverse; }
+.ai-msg.user .ai-bubble {
+  background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-rgb),.25);
+  color:rgba(255,255,255,.9);border-radius:14px 4px 14px 14px;
+}
+.ai-msg.bot .ai-bubble {
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  color:rgba(255,255,255,.78);border-radius:4px 14px 14px 14px;
+}
+.ai-bubble { padding:10px 14px;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word; }
+.ai-avatar { width:28px;height:28px;border-radius:50%;flex-shrink:0;margin-top:4px;
+  display:flex;align-items:center;justify-content:center;font-size:13px; }
+.ai-msg.user .ai-avatar { background:rgba(var(--accent-rgb),.2);color:var(--accent); }
+.ai-msg.bot .ai-avatar { background:rgba(255,255,255,.06);color:rgba(255,255,255,.4); }
+.ai-typing { display:flex;gap:4px;align-items:center;padding:4px 0; }
+.ai-typing span { width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.4;
+  animation:aiDot 1.2s infinite; }
+.ai-typing span:nth-child(2) { animation-delay:.2s; }
+.ai-typing span:nth-child(3) { animation-delay:.4s; }
+@keyframes aiDot { 0%,80%,100%{transform:scale(1);opacity:.3} 40%{transform:scale(1.3);opacity:1} }
+.ai-input-row {
+  display:flex;gap:8px;padding:12px 14px;border-top:1px solid rgba(var(--accent-rgb),.12);
+  flex-shrink:0;background:rgba(0,0,0,.3);
+}
+.ai-inp {
+  flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(var(--accent-rgb),.2);
+  border-radius:8px;color:#fff;font-family:"Noto Kufi Arabic","Segoe UI",sans-serif;
+  font-size:13px;padding:9px 13px;outline:none;resize:none;
+  max-height:100px;line-height:1.5;scrollbar-width:none;
+}
+.ai-inp:focus { border-color:rgba(var(--accent-rgb),.5); }
+.ai-inp::placeholder { color:rgba(255,255,255,.25); }
+.ai-send { padding:9px 16px;background:rgba(var(--accent-rgb),.12);
+  border:1px solid rgba(var(--accent-rgb),.3);border-radius:8px;
+  color:var(--accent);cursor:none;transition:all .2s;font-size:16px;flex-shrink:0; }
+.ai-send:hover { background:rgba(var(--accent-rgb),.25); }
+.ai-send:disabled { opacity:.35;pointer-events:none; }
+.ai-load-bar {
+  height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  background-size:200%;animation:loadBar 1.5s linear infinite;display:none;flex-shrink:0;
+}
+.ai-load-bar.on { display:block; }
+@keyframes loadBar { 0%{background-position:200%} 100%{background-position:-200%} }
+/* AI btn */
+#btn-ai {
+  position:fixed;bottom:24px;left:80px;z-index:20;
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(var(--accent-rgb),.12);border:1px solid var(--border-h);
+  color:var(--accent);font-size:20px;cursor:none;
+  backdrop-filter:blur(14px);transition:all .3s;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 20px rgba(var(--accent-rgb),.15);animation:fadeIn 1.5s ease both;
+}
+#btn-ai:hover { background:rgba(var(--accent-rgb),.25);box-shadow:0 0 30px rgba(var(--accent-rgb),.3); }
+.ai-progress-wrap { padding:20px 24px;text-align:center; }
+.ai-progress-bar { height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin:10px 0; }
+.ai-progress-fill { height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-light));
+  border-radius:2px;transition:width .3s ease;width:0%; }
+.ai-progress-text { font-size:11px;color:rgba(255,255,255,.45);letter-spacing:1px; }
+
+
+
+
+
+
+/* ════════════════════════════════════════════════
+   OS DOCK — الرصيف الذكي
+   يعمل على PC و Mobile بنفس الكود
+════════════════════════════════════════════════ */
+body.mobile-mode #app{padding-bottom:90px!important}
+#os-dock {
+  position:fixed;
+  background:rgba(8,8,20,.82);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.1);
+  transition:all .4s cubic-bezier(.4,0,.2,1);
+  z-index:10000;
+  display:flex;justify-content:center;align-items:center;
+  gap:4px;
+  box-shadow:0 -4px 30px rgba(0,0,0,.4),0 0 0 1px rgba(var(--accent-rgb),.06);
+}
+/* PC: شريط مرن عائم في الأسفل */
+body.pc-mode #os-dock{
+  bottom:18px;left:50%;transform:translateX(-50%);
+  border-radius:22px;padding:8px 14px;
+  min-width:auto;
+}
+/* PC مخفي — يطلع من الأسفل */
+body.pc-mode #os-dock.dock-hidden{
+  transform:translate(-50%,90px);
+  opacity:0;pointer-events:none;
+}
+/* Mobile: شريط عريض ثابت */
+body.mobile-mode #os-dock{
+  bottom:0;left:0;right:0;width:100%;
+  border-radius:18px 18px 0 0;
+  padding:12px 8px calc(12px + env(safe-area-inset-bottom));
+  border-bottom:none;
+  justify-content:space-around;
+}
+/* أزرار الرصيف */
+.dock-btn{
+  width:46px;height:46px;border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;cursor:none;border:none;background:transparent;
+  transition:all .22s cubic-bezier(.34,1.56,.64,1);
+  color:rgba(255,255,255,.5);position:relative;flex-shrink:0;
+}
+.dock-btn:hover,.dock-btn:focus-visible{
+  background:rgba(var(--accent-rgb),.15);
+  color:var(--accent);
+  transform:translateY(-4px) scale(1.08);
+}
+.dock-btn.active{
+  background:rgba(var(--accent-rgb),.2);
+  color:var(--accent-light);
+}
+.dock-btn .d-ico{font-size:20px;line-height:1;transition:transform .2s}
+.dock-btn:hover .d-ico{transform:scale(1.15)}
+.dock-btn .d-lbl{
+  font-size:8px;letter-spacing:1px;
+  color:rgba(255,255,255,.3);
+  transition:color .2s;white-space:nowrap;
+}
+.dock-btn:hover .d-lbl{color:var(--accent)}
+.dock-btn.active .d-lbl{color:var(--accent)}
+/* Active dot indicator */
+.dock-btn.active::after{
+  content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  width:4px;height:4px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 6px var(--accent);
+}
+/* Separator */
+.dock-sep{
+  width:1px;height:28px;background:rgba(255,255,255,.08);
+  flex-shrink:0;margin:0 2px;
+}
+body.mobile-mode .dock-sep{display:none}
+/* Dock sensor — شفاف يكشف الماوس */
+#dock-sensor{
+  position:fixed;bottom:0;left:0;width:100%;height:20px;
+  z-index:9999;cursor:none;
+}
+body.mobile-mode #dock-sensor{display:none}
+/* Mode toggle في الزاوية */
+#dock-mode-btn{
+  position:fixed;top:14px;right:16px;z-index:10001;
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(0,0,0,.55);border:1px solid var(--border);
+  color:rgba(255,255,255,.4);font-size:13px;cursor:none;
+  backdrop-filter:blur(12px);transition:all .25s;
+  display:flex;align-items:center;justify-content:center;
+}
+#dock-mode-btn:hover{color:var(--accent);border-color:var(--border-h)}
+/* Fake time picker — repositioned for new layout */
+#ft-picker{top:60px}
+
+
+/* ════════════════════════════════════════════════
+   PERFORMANCE MODE — body.perf-mode
+   0% blur, instant transitions, no heavy effects
+   Perfect for Chromebook / low-end devices
+════════════════════════════════════════════════ */
+body.perf-mode * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.perf-mode .ww,
+body.perf-mode .pomo-box,
+body.perf-mode .n-panel,
+body.perf-mode .s-panel,
+body.perf-mode .search-bar,
+body.perf-mode .sug-box,
+body.perf-mode .term-box,
+body.perf-mode .music-btn,
+body.perf-mode .support-a,
+body.perf-mode #os-dock,
+body.perf-mode #top-btn-row,
+body.perf-mode #dock-mode-btn {
+  background: rgba(5,5,18,.96) !important;
+}
+/* Instant show/hide — no transitions */
+body.perf-mode .ww,
+body.perf-mode .n-panel,
+body.perf-mode .s-ov,
+body.perf-mode .term-ov,
+body.perf-mode .ql,
+body.perf-mode .cat-tab,
+body.perf-mode .car-item {
+  transition: none !important;
+  animation: none !important;
+}
+/* Kill heavy box-shadows */
+body.perf-mode * {
+  box-shadow: none !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.8) !important;
+}
+/* Keep essential shadows only */
+body.perf-mode .clock {
+  text-shadow: 0 0 20px rgba(var(--accent-rgb),.4),0 2px 6px rgba(0,0,0,.9) !important;
+}
+/* No blur on kanji */
+body.perf-mode .kanji { opacity: .04 !important; }
+/* Simpler scanlines */
+body.perf-mode .scanlines { display: none !important; }
+/* Performance mode indicator */
+body.perf-mode::after {
+  content: '⚡';
+  position: fixed; top: 14px; left: 56px; z-index: 20000;
+  font-size: 12px; opacity: .5; pointer-events: none;
+}
+
+/* ════════════════════════════════════════════════
+   MINIMALIST MODE — body.minimal-mode (enhanced)
+════════════════════════════════════════════════ */
+body.minimal-mode .corner,
+body.minimal-mode .kanji,
+body.minimal-mode .scanlines,
+body.minimal-mode .support-wrap,
+body.minimal-mode .hints,
+body.minimal-mode .kb-hint,
+body.minimal-mode .layout-bar,
+body.minimal-mode .bottom-widgets,
+body.minimal-mode .widgets-bar,
+body.minimal-mode .se-pick,
+body.minimal-mode .quote-area { display: none !important; }
+body.minimal-mode #app { gap: clamp(8px,1.5vh,14px) !important; }
+body.minimal-mode .clock { font-size: clamp(52px,9vw,100px) !important; }
+/* Single font weight */
+body.minimal-mode * {
+  font-weight: 400 !important;
+  letter-spacing: .5px !important;
+}
+body.minimal-mode .clock { font-weight: 700 !important; letter-spacing: 4px !important; }
+
+
+/* Dock refinements */
+.dock-btn .d-ico {
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 10px;
+  transition: background .2s, transform .2s;
+}
+.dock-btn:hover .d-ico {
+  background: rgba(var(--accent-rgb),.18);
+  transform: scale(1.1) translateY(-2px);
+}
+.dock-btn.active .d-ico {
+  background: rgba(var(--accent-rgb),.22);
+}
+/* Dock separator vertical in column mode */
+#os-dock.left .dock-sep, #os-dock.right .dock-sep {
+  width: 22px; height: 1px; margin: 2px 0;
+}
+/* Dock on perf mode: no blur, solid bg */
+body.perf-mode #os-dock {
+  backdrop-filter: none !important;
+  background: rgba(8,8,20,.97) !important;
+}
+/* Cursor perf mode */
+body.perf-mode #cur, body.perf-mode #cur-ring { display: none !important; }
+body.perf-mode body.js-ready { cursor: auto !important; }
+
+
+/* ══ GLOBAL FIXES v3 ══ */
+
+/* Disable text selection everywhere except inputs */
+html,body,#app,.clock,.date-ln,.greeting,.quote-area,
+.cat-tab,.ql,.ww,.pomo-box,.hints,.kb-hint,
+#os-dock,.dock-btn,#w-bar,#w-bot,.r-item,.car-item,
+.corner,.kanji,.support-wrap,#top-btn-row,.music-btn,
+.n-tab,.n-count,.pomo-lbl,.pomo-time,.w-temp,.w-desc {
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-touch-callout:none!important;
+}
+input,textarea,#ce-area,.search-bar,.n-area,.ai-inp,.term-in,.ft-input,.ai-key-inp,#quote-input {
+  -webkit-user-select:text!important;
+  user-select:text!important;
+}
+
+/* Video - no pointer events, no selection */
+#bg-vid,#bg-img,video,canvas {
+  pointer-events:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+}
+
+/* Custom context menu */
+.ctx-row {
+  padding:9px 13px;
+  font-size:12px;
+  color:rgba(255,255,255,.72);
+  border-radius:6px;
+  cursor:none!important;
+  pointer-events:auto!important;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  transition:all .12s;
+  letter-spacing:.3px;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+}
+.ctx-row:hover { background:rgba(var(--accent-rgb),.12)!important; color:var(--accent-light)!important; }
+.ctx-danger { color:rgba(224,92,92,.7)!important; }
+.ctx-danger:hover { background:rgba(224,92,92,.1)!important; color:#e05c5c!important; }
+
+/* Quote hover zoom */
+.quote-area {
+  transition:opacity .5s ease,transform .35s cubic-bezier(.2,.8,.4,1),color .35s ease,font-size .3s ease!important;
+  cursor:none!important;
+}
+.quote-area:hover {
+  opacity:1!important;
+  transform:scale(1.055) translateY(-3px)!important;
+  color:rgba(255,255,255,.75)!important;
+  font-size:clamp(12px,1.6vw,15px)!important;
+  text-shadow:0 0 30px rgba(var(--accent-rgb),.4),0 2px 12px rgba(0,0,0,.6)!important;
+}
+
+/* Search history */
+.sh-item { border-left:2px solid rgba(var(--accent-rgb),.35)!important; }
+.sh-clear {
+  padding:8px 13px!important;
+  font-size:10px!important;
+  color:rgba(224,92,92,.55)!important;
+  cursor:none!important;
+  pointer-events:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  border-top:1px solid rgba(255,255,255,.06)!important;
+  transition:color .15s!important;
+}
+.sh-clear:hover { color:#e05c5c!important; }
+
+/* Away modal */
+#away-modal.show { display:flex!important; }
+
+/* Code editor line numbers sync */
+#ce-nums { pointer-events:none; }
+#ce-area { caret-color:#fff; }
+#ce-area::-webkit-scrollbar { width:8px; height:8px; }
+#ce-area::-webkit-scrollbar-thumb { background:#2a2a2a; border-radius:4px; }
+#ce-area::-webkit-scrollbar-track { background:#0d0d0d; }
+
+/* Dock AI + edit buttons */
+#dk-ai .d-ico, #dk-move .d-ico { font-size:18px!important; }
+#dock-edit-btn {
+  width:22px!important; height:22px!important; border-radius:50%!important;
+  background:rgba(var(--accent-rgb),.08)!important;
+  border:1px solid rgba(var(--accent-rgb),.25)!important;
+  color:rgba(var(--accent-rgb),.55)!important;
+  font-size:11px!important; cursor:none!important;
+  pointer-events:auto!important; transition:all .2s!important;
+  display:flex!important; align-items:center!important; justify-content:center!important;
+  flex-shrink:0!important;
+}
+#dock-edit-btn:hover { background:rgba(var(--accent-rgb),.2)!important; color:var(--accent)!important; transform:scale(1.15)!important; }
+body.dock-edit-mode .dock-btn { outline:1px dashed rgba(var(--accent-rgb),.4)!important; cursor:grab!important; }
+body.dock-edit-mode .dock-btn:active { cursor:grabbing!important; }
+
+/* Perf mode cursor */
+body.perf-mode { cursor:auto!important; }
+body.perf-mode button,body.perf-mode a,body.perf-mode .dock-btn { cursor:pointer!important; }
+body.perf-mode #cur,body.perf-mode #cur-ring { display:none!important; }
+
+/* Code editor overlay */
+#code-editor-ov.show { display:flex!important; }
+
+/* ══ EXTRA v3.1 ══ */
+body.ck-sm .clock{font-size:clamp(36px,6vw,64px)!important;}
+body.ck-lg .clock{font-size:clamp(80px,13vw,150px)!important;}
+body.ck-xl .clock{font-size:clamp(110px,18vw,220px)!important;}
+body.cat-sm .ql{min-width:56px!important;padding:8px!important;font-size:10px!important;}
+body.cat-sm .ql .ico{font-size:16px!important;}
+body.cat-lg .ql{min-width:96px!important;padding:14px 18px!important;font-size:13px!important;}
+body.cat-lg .ql .ico{font-size:26px!important;}
+/* Fix settings buttons white color */
+.s-section .ex-btn{
+  background:rgba(0,0,0,.5)!important;
+  border:1px solid rgba(var(--accent-rgb),.25)!important;
+  color:rgba(255,255,255,.65)!important;
+}
+.s-section .ex-btn:hover{background:rgba(var(--accent-rgb),.12)!important;color:var(--accent-light)!important;border-color:rgba(var(--accent-rgb),.5)!important;}
+.s-section .ex-btn.on{background:rgba(var(--accent-rgb),.18)!important;color:var(--accent-light)!important;border-color:var(--accent)!important;}
+/* Dock position */
+body.dock-top #os-dock{bottom:auto!important;top:18px!important;border-radius:0 0 22px 22px!important;}
+body.dock-top #os-dock.dock-hidden{transform:translate(-50%,-90px)!important;}
+body.dock-left #os-dock{left:18px!important;right:auto!important;bottom:auto!important;top:50%!important;transform:translateY(-50%)!important;flex-direction:column!important;border-radius:0 22px 22px 0!important;}
+body.dock-left #os-dock.dock-hidden{transform:translate(-90px,-50%)!important;}
+body.dock-right #os-dock{right:18px!important;left:auto!important;bottom:auto!important;top:50%!important;transform:translateY(-50%)!important;flex-direction:column!important;border-radius:22px 0 0 22px!important;}
+body.dock-right #os-dock.dock-hidden{transform:translate(90px,-50%)!important;}
+
+.d-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;display:block;}
+#dk-edit svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;}
+
+/* ═══════════════════════════════════════════════════════
+   10 NEW FEATURES CSS
+═══════════════════════════════════════════════════════ */
+
+/* ── 1. World Clocks ── */
+#world-clocks{
+  position:fixed;top:18px;right:18px;
+  display:flex;flex-direction:column;gap:6px;
+  z-index:50;transition:opacity .3s;
+}
+.wc-item{
+  background:rgba(5,5,18,.7);border:1px solid rgba(var(--accent-rgb),.15);
+  border-radius:10px;padding:7px 12px;
+  display:flex;align-items:center;gap:10px;
+  backdrop-filter:blur(10px);min-width:160px;
+  cursor:none;transition:all .2s;
+}
+.wc-item:hover{border-color:rgba(var(--accent-rgb),.4);background:rgba(5,5,18,.85);}
+.wc-city{font-size:9px;letter-spacing:1.5px;color:rgba(255,255,255,.35);flex:1;}
+.wc-time{font-family:"Cinzel",serif;font-size:15px;color:rgba(255,255,255,.75);letter-spacing:2px;}
+.wc-ampm{font-size:8px;color:rgba(var(--accent-rgb),.6);margin-top:2px;}
+
+/* ── 2. Habit Tracker ── */
+#habits-panel{
+  position:fixed;left:18px;bottom:80px;z-index:200;
+  background:rgba(5,5,18,.92);border:1px solid rgba(var(--accent-rgb),.2);
+  border-radius:14px;padding:16px;width:220px;
+  backdrop-filter:blur(20px);
+  display:none;animation:slideUp .25s ease both;
+}
+#habits-panel.show{display:block;}
+.habits-title{font-family:"Cinzel",serif;font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.habit-item{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.habit-item:last-child{border:none;}
+.habit-cb{width:16px;height:16px;border-radius:4px;border:1px solid rgba(var(--accent-rgb),.4);background:rgba(0,0,0,.4);cursor:none;pointer-events:auto;appearance:none;flex-shrink:0;position:relative;transition:all .2s;}
+.habit-cb:checked{background:var(--accent);border-color:var(--accent);}
+.habit-cb:checked::after{content:'✓';position:absolute;top:-1px;left:2px;font-size:11px;color:#000;font-weight:bold;}
+.habit-lbl{font-size:12px;color:rgba(255,255,255,.7);flex:1;transition:all .2s;}
+.habit-cb:checked + .habit-lbl{text-decoration:line-through;color:rgba(255,255,255,.3);}
+.habit-add-row{display:flex;gap:6px;margin-top:10px;}
+.habit-inp{flex:1;padding:5px 8px;background:rgba(255,255,255,.05);border:1px solid rgba(var(--accent-rgb),.2);border-radius:6px;color:#fff;font-size:11px;outline:none;user-select:text!important;}
+.habit-add-btn{padding:5px 9px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3);border-radius:6px;color:var(--accent);cursor:none;pointer-events:auto;font-size:12px;}
+.habits-progress{height:3px;background:rgba(255,255,255,.06);border-radius:3px;margin-bottom:12px;overflow:hidden;}
+.habits-prog-bar{height:100%;background:var(--accent);border-radius:3px;transition:width .4s ease;}
+
+/* ── 3. Ambient Sounds ── */
+#ambient-panel{
+  position:fixed;right:18px;bottom:80px;z-index:200;
+  background:rgba(5,5,18,.92);border:1px solid rgba(var(--accent-rgb),.2);
+  border-radius:14px;padding:16px;width:200px;
+  backdrop-filter:blur(20px);display:none;animation:slideUp .25s ease both;
+}
+#ambient-panel.show{display:block;}
+.amb-title{font-family:"Cinzel",serif;font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:12px;}
+.amb-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.amb-btn{
+  padding:10px 6px;border-radius:9px;
+  border:1px solid rgba(var(--accent-rgb),.15);
+  background:rgba(0,0,0,.4);color:rgba(255,255,255,.6);
+  font-size:10px;cursor:none;pointer-events:auto;
+  transition:all .2s;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.amb-btn .amb-ico{font-size:22px;}
+.amb-btn:hover{border-color:rgba(var(--accent-rgb),.4);color:rgba(255,255,255,.85);}
+.amb-btn.playing{border-color:var(--accent);background:rgba(var(--accent-rgb),.12);color:var(--accent-light);}
+.amb-vol{width:100%;margin-top:10px;accent-color:var(--accent);}
+
+/* ── 4. Quick Calculator ── */
+#calc-panel{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:500;background:rgba(5,5,18,.97);
+  border:1px solid rgba(var(--accent-rgb),.3);border-radius:16px;
+  padding:16px;width:240px;display:none;
+  animation:popIn .2s cubic-bezier(.34,1.56,.64,1) both;
+  backdrop-filter:blur(20px);
+}
+#calc-panel.show{display:block;}
+#calc-display{
+  background:rgba(0,0,0,.5);border-radius:8px;padding:12px 14px;
+  text-align:right;margin-bottom:10px;
+}
+#calc-expr{font-size:11px;color:rgba(255,255,255,.3);min-height:16px;letter-spacing:.5px;}
+#calc-val{font-family:"Cinzel",serif;font-size:26px;color:#fff;letter-spacing:2px;word-break:break-all;}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.calc-btn{
+  padding:12px 4px;border-radius:8px;
+  border:1px solid rgba(var(--accent-rgb),.12);
+  background:rgba(255,255,255,.04);color:rgba(255,255,255,.8);
+  font-size:14px;cursor:none;pointer-events:auto;
+  transition:all .15s;font-family:"Cinzel",serif;
+}
+.calc-btn:hover{background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.35);}
+.calc-btn:active{transform:scale(.93);}
+.calc-btn.op{color:var(--accent);}
+.calc-btn.eq{background:rgba(var(--accent-rgb),.18);border-color:var(--accent);color:var(--accent-light);}
+.calc-btn.eq:hover{background:rgba(var(--accent-rgb),.32);}
+.calc-btn.span2{grid-column:span 2;}
+.calc-btn.clr{color:#e05c5c;border-color:rgba(224,92,92,.2);}
+
+/* ── 5. Daily Goal ── */
+#daily-goal-bar{
+  position:fixed;top:0;left:50%;transform:translateX(-50%);
+  background:rgba(5,5,18,.85);border-bottom:1px solid rgba(var(--accent-rgb),.15);
+  padding:8px 24px;backdrop-filter:blur(10px);
+  font-size:12px;color:rgba(255,255,255,.55);letter-spacing:1px;
+  z-index:60;cursor:none;transition:all .3s;max-width:600px;
+  display:flex;align-items:center;gap:10px;
+  border-radius:0 0 12px 12px;
+}
+#daily-goal-bar:hover{color:rgba(255,255,255,.8);}
+#daily-goal-text{flex:1;text-align:center;outline:none;background:none;border:none;color:inherit;font-family:inherit;font-size:inherit;letter-spacing:inherit;cursor:text;user-select:text!important;}
+#daily-goal-bar svg{width:14px;height:14px;flex-shrink:0;opacity:.4;}
+#daily-goal-bar:not(:focus-within){cursor:none;}
+
+/* ── 6. Visit Counter ── */
+#visit-counter{
+  position:fixed;bottom:75px;left:50%;transform:translateX(-50%);
+  font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.15);
+  z-index:40;pointer-events:none;user-select:none;
+  transition:opacity .3s;
+}
+
+/* ── 7. Event Countdown ── */
+#event-countdown{
+  position:fixed;top:18px;left:50%;transform:translateX(-50%);
+  z-index:55;display:none;
+}
+#event-countdown.show{display:flex;}
+.ecd-box{
+  background:rgba(5,5,18,.82);border:1px solid rgba(var(--accent-rgb),.2);
+  border-radius:12px;padding:8px 20px;backdrop-filter:blur(12px);
+  display:flex;gap:16px;align-items:center;cursor:none;
+}
+.ecd-unit{text-align:center;}
+.ecd-num{font-family:"Cinzel",serif;font-size:20px;color:var(--accent);display:block;line-height:1;}
+.ecd-lbl{font-size:8px;letter-spacing:1.5px;color:rgba(255,255,255,.3);display:block;margin-top:2px;}
+.ecd-sep{font-family:"Cinzel",serif;font-size:18px;color:rgba(var(--accent-rgb),.3);margin-bottom:8px;}
+.ecd-name{font-size:10px;letter-spacing:1.5px;color:rgba(255,255,255,.4);text-align:center;margin-top:4px;}
+
+/* ── 8. Particle Effects ── */
+#particles-canvas{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  opacity:0;transition:opacity 1s ease;
+}
+#particles-canvas.active{opacity:1;}
+
+/* ── 9. Reading List ── */
+#reading-panel{
+  position:fixed;right:18px;top:50%;transform:translateY(-50%);
+  z-index:200;background:rgba(5,5,18,.92);
+  border:1px solid rgba(var(--accent-rgb),.2);border-radius:14px;
+  padding:14px;width:260px;
+  backdrop-filter:blur(20px);display:none;animation:slideUp .25s ease both;
+  max-height:70vh;display:none;flex-direction:column;gap:8px;
+}
+#reading-panel.show{display:flex!important;}
+.rl-title{font-family:"Cinzel",serif;font-size:11px;color:var(--accent);letter-spacing:2px;flex-shrink:0;}
+.rl-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;}
+.rl-item{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+  border-radius:8px;padding:8px 10px;display:flex;align-items:flex-start;gap:8px;
+  cursor:none;transition:all .15s;
+}
+.rl-item:hover{border-color:rgba(var(--accent-rgb),.3);background:rgba(var(--accent-rgb),.06);}
+.rl-item-title{font-size:11px;color:rgba(255,255,255,.7);flex:1;word-break:break-word;line-height:1.5;}
+.rl-del{background:none;border:none;color:rgba(224,92,92,.4);font-size:14px;cursor:none;pointer-events:auto;flex-shrink:0;transition:color .15s;padding:0 2px;}
+.rl-del:hover{color:#e05c5c;}
+.rl-add-row{display:flex;gap:6px;flex-shrink:0;}
+.rl-inp{flex:1;padding:6px 9px;background:rgba(255,255,255,.05);border:1px solid rgba(var(--accent-rgb),.2);border-radius:7px;color:#fff;font-size:11px;outline:none;user-select:text!important;}
+.rl-add{padding:6px 10px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3);border-radius:7px;color:var(--accent);cursor:none;pointer-events:auto;font-size:13px;}
+
+/* ── 10. Focus Mode Timer (Zen) ── */
+#zen-focus{
+  position:fixed;inset:0;z-index:400;
+  background:rgba(0,0,0,.92);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  cursor:none;
+}
+#zen-focus.show{display:flex;}
+#zen-clock-big{font-family:"Cinzel",serif;font-size:clamp(60px,12vw,120px);color:var(--accent);letter-spacing:8px;animation:fadeD 1s ease both;}
+#zen-goal-big{font-size:16px;color:rgba(255,255,255,.4);letter-spacing:3px;animation:fadeD 1.2s ease both;}
+#zen-exit{margin-top:20px;padding:10px 28px;border:1px solid rgba(var(--accent-rgb),.3);border-radius:8px;background:rgba(var(--accent-rgb),.08);color:var(--accent);cursor:none;pointer-events:auto;font-size:13px;letter-spacing:1px;animation:fadeD 1.5s ease both;transition:all .2s;}
+#zen-exit:hover{background:rgba(var(--accent-rgb),.2);}
+#zen-breath{width:80px;height:80px;border-radius:50%;border:2px solid rgba(var(--accent-rgb),.2);animation:breathe 4s ease-in-out infinite;}
+@keyframes breathe{0%,100%{transform:scale(1);border-color:rgba(var(--accent-rgb),.2);}50%{transform:scale(1.3);border-color:rgba(var(--accent-rgb),.6);}}
+
+/* Dock buttons for new features */
+.dk.active-feat{background:rgba(var(--accent-rgb),.2)!important;color:var(--accent)!important;}
+@keyframes popIn{from{transform:translate(-50%,-50%) scale(.8);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+
+/* ── Panel buttons fix ── */
+#dk-habits, #dk-ambient, #dk-calc, #dk-reading, #dk-zen {
+  pointer-events: auto !important;
+  cursor: none !important;
+}
+.amb-btn, .habit-add-btn, .rl-add, .calc-btn, #zen-exit, #away-close,
+#habit-add-btn, .rl-del, .ce-action, .ce-dot-btn {
+  pointer-events: auto !important;
+  cursor: none !important;
+}
+/* Panels on top of everything */
+#habits-panel { z-index: 5000 !important; }
+#ambient-panel { z-index: 5000 !important; }
+#calc-panel { z-index: 5000 !important; }
+#reading-panel { z-index: 5000 !important; }
+#zen-focus { z-index: 5000 !important; }
+/* Fix: panels show class */
+#habits-panel.show, #ambient-panel.show, #reading-panel.show { display: block !important; }
+#calc-panel.show { display: block !important; }
+#zen-focus.show { display: flex !important; }
+
+
+/* ═══════════════════════════════════════════════════════════
+   IQAVE v5.1 — AUDIT ADDITIONS (kept in one place, no !important wars)
+═══════════════════════════════════════════════════════════ */
+:root{ --glass-blur:blur(20px); --glass-blur-sm:blur(10px); --glass-blur-xs:blur(8px); }
+
+/* Themed replacements for prompt()/confirm() */
+#iq-modal-ov,#iq-confirm-ov{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.7);backdrop-filter:var(--glass-blur-xs);display:none;align-items:center;justify-content:center}
+#iq-modal-ov.show,#iq-confirm-ov.show{display:flex}
+#iq-modal-box,#iq-confirm-box{background:rgba(5,5,18,.97);border:1px solid rgba(var(--accent-rgb),.35);border-radius:14px;padding:clamp(18px,4vw,28px);width:min(380px,90vw);animation:slideUp .2s ease both}
+#iq-confirm-box{border-color:rgba(224,92,92,.3);text-align:center}
+#iq-modal-title{font-family:"Cinzel",serif;font-size:14px;color:var(--accent);letter-spacing:2px;margin-bottom:16px}
+#iq-confirm-msg{font-size:14px;color:rgba(255,255,255,.75);margin-bottom:20px;line-height:1.7}
+#iq-modal-inp{width:100%;box-sizing:border-box;padding:10px 13px;background:rgba(255,255,255,.06);border:1px solid rgba(var(--accent-rgb),.25);border-radius:8px;color:#fff;font-family:"Noto Kufi Arabic",sans-serif;font-size:13px;outline:none}
+#iq-modal-inp:focus{border-color:rgba(var(--accent-rgb),.5)}
+.iq-modal-btns{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}
+.iq-modal-ok,.iq-modal-cancel,.iq-confirm-yes{padding:8px 20px;border-radius:7px;font-family:inherit;font-size:12px;cursor:none;pointer-events:auto;transition:background .2s,color .2s}
+.iq-modal-ok{background:rgba(var(--accent-rgb),.15);border:1px solid rgba(var(--accent-rgb),.4);color:var(--accent)}
+.iq-modal-cancel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45)}
+.iq-confirm-yes{background:rgba(224,92,92,.15);border:1px solid rgba(224,92,92,.4);color:#e05c5c}
+
+/* Settings helpers */
+.s-mini-inp{padding:6px 9px;background:rgba(255,255,255,.05);border:1px solid rgba(var(--accent-rgb),.2);border-radius:6px;color:#fff;font-size:11px;outline:none;font-family:monospace}
+
+/* World clocks: small, left side (never over the weather widget), dim until hovered */
+#world-clocks{top:14px;left:14px;right:auto;gap:4px;opacity:.7;transition:opacity .2s}
+#world-clocks:hover{opacity:1}
+#world-clocks .wc-item{min-width:128px;padding:5px 10px;border-radius:8px}
+#world-clocks .wc-time{font-size:13px}
+#world-clocks .wc-city{font-size:8px}
+
+/* Audio button: out of the way (bottom-left) */
+.music-btn{bottom:72px;left:18px;transform:none}
+
+/* PC/Mobile toggle was covering the screen — permanently hidden */
+#dock-mode-btn{display:none}
+
+/* Calculator is draggable */
+#calc-panel{cursor:grab}
+#calc-panel button,#calc-panel input{cursor:none}
+
+/* Layout editor (move + resize everything) */
+body.mv-on [data-mv]{outline:1px dashed rgba(var(--accent-rgb),.55);outline-offset:3px;cursor:move}
+body.mv-on [data-mv]:hover{outline-color:var(--accent)}
+.mv-tag{position:absolute;top:-20px;left:50%;transform:translateX(-50%);background:var(--accent);color:#000;font-size:9px;padding:2px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;z-index:9002;display:none;letter-spacing:1px}
+body.mv-on [data-mv]:hover>.mv-tag{display:block}
+.mv-handle{position:absolute;bottom:-7px;right:-7px;width:18px;height:18px;background:var(--accent);color:#000;border-radius:4px;cursor:se-resize;z-index:9003;display:none;align-items:center;justify-content:center;font-size:10px;font-weight:700;pointer-events:auto}
+body.mv-on [data-mv]>.mv-handle{display:flex}
+#mv-toolbar{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:9990;background:rgba(5,5,18,.97);border:1px solid var(--accent);border-radius:12px;padding:9px 18px;display:none;align-items:center;gap:12px;backdrop-filter:var(--glass-blur-sm);box-shadow:0 0 30px rgba(var(--accent-rgb),.25);font-size:11px;color:rgba(255,255,255,.55);max-width:94vw;flex-wrap:wrap;justify-content:center}
+#mv-toolbar.on{display:flex}
+.mv-tbtn{padding:5px 14px;border-radius:7px;cursor:none;pointer-events:auto;font-size:11px;font-family:inherit;border:1px solid rgba(var(--accent-rgb),.3);background:rgba(var(--accent-rgb),.12);color:var(--accent)}
+.mv-tbtn.danger{background:rgba(224,92,92,.1);color:rgba(224,92,92,.8);border-color:rgba(224,92,92,.3)}
+.mv-tbtn.ghost{background:rgba(255,255,255,.05);color:rgba(255,255,255,.5);border-color:rgba(255,255,255,.12)}
+
+/* Accessibility: text selection stays off except where typing is expected */
+input,textarea,[contenteditable],.ai-bubble,.ai-bubble *{-webkit-user-select:text;user-select:text}
+
+/* Vertical dock (left/right): every button must fit — smaller buttons, no labels, scroll as a last resort */
+body.dock-left #os-dock,body.dock-right #os-dock{max-height:88vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:10px 8px;gap:3px}
+body.dock-left #os-dock::-webkit-scrollbar,body.dock-right #os-dock::-webkit-scrollbar{display:none}
+body.dock-left .dock-btn,body.dock-right .dock-btn{width:40px;height:40px;flex-shrink:0}
+body.dock-left .dock-btn .d-lbl,body.dock-right .dock-btn .d-lbl{display:none}
+body.dock-left .dock-sep,body.dock-right .dock-sep{width:28px;height:1px;margin:2px 0}
+body.dock-top #dock-sensor{top:0;bottom:auto}
+body.dock-left #dock-sensor{left:0;top:0;width:20px;height:100%}
+body.dock-right #dock-sensor{right:0;left:auto;top:0;width:20px;height:100%}
+
+/* Layout editor: offsets are applied through the independent `translate`/`scale` properties */
+.mv-item{translate:var(--mv-x,0px) var(--mv-y,0px);scale:var(--mv-s,1)}
+/* panels that are normally closed are shown in the editor only when you ask for them (toolbar chips) */
+body.mv-on #habits-panel.mv-peek,body.mv-on #ambient-panel.mv-peek,body.mv-on #calc-panel.mv-peek{display:block}
+body.mv-on #reading-panel.mv-peek,body.mv-on #event-countdown.mv-peek{display:flex}
+.mv-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%}
+.mv-chip{padding:3px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);font-size:10px;font-family:inherit;cursor:none;pointer-events:auto}
+.mv-chip.on{border-color:var(--accent);color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+/* horizontal dock never wider than the screen: it scrolls instead of being cut off */
+body:not(.dock-left):not(.dock-right) #os-dock{max-width:calc(100vw - 16px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+body:not(.dock-left):not(.dock-right) #os-dock::-webkit-scrollbar{display:none}
+body.mv-on [data-mv] *{pointer-events:none}
+body.mv-on [data-mv] .mv-handle,body.mv-on [data-mv] .mv-tag{pointer-events:auto}
+
+/* The old top button row lost its styling long ago ("replaced by os-dock") and showed up as raw grey
+   buttons in a 72px band at the top. The dock has every one of its functions, so it stays in the DOM
+   (the JS still looks the buttons up) but is not displayed. The dock's own move button is replaced by the layout editor. */
+#top-btn-row,#btn-move,#dk-move{display:none}
+
+/* visit counter sat on top of the link cards */
+#visit-counter{bottom:8px}
+
+/* Small screens: do not stack six floating widgets on top of the content */
+@media (max-width:600px){
+  #world-clocks,#visit-counter{display:none}
+  body.mv-on #world-clocks{display:flex}
+  #daily-goal-bar{max-width:64vw;padding:4px 12px;font-size:11px}
+  #w-bot{bottom:8px;right:8px;transform:scale(.72);transform-origin:bottom right}
+  #w-bar{transform:scale(.8);transform-origin:top right}
+  .music-btn{bottom:12px;left:10px}
+}
+.hints{right:60px}
+@media (max-width:600px){
+  .hints,.kb-hint,.support-wrap{display:none}
+  #daily-goal-bar{max-width:50vw}
+}
+@media (hover:none){ .hints,.kb-hint{display:none} }
+
+/* contrast: first-run terms dialog used the theme's light glass with white text (unreadable in light themes); dock captions were 30% white */
+.tos-box{background:rgba(8,8,22,.97)}
+.dock-btn .d-lbl{color:rgba(255,255,255,.58)}
+@media (max-width:600px){
+  #daily-goal-bar{left:8px;transform:none;max-width:44vw}
+}
+@media (max-width:600px) and (max-height:700px){
+  #w-bot{transform:scale(.62)}
+}
+#toast{z-index:1000001!important;white-space:normal!important;max-width:calc(100vw - 24px)}
+#tos-modal button{cursor:pointer!important}
+body.theme-white #greeting,body.theme-white #quote-area,body.theme-white #quote-area *{color:#222!important;text-shadow:none!important}
+body.theme-white .se-btn,body.theme-white .car-item{color:#222!important;opacity:1!important;background-color:rgba(255,255,255,.75)!important}
+body.theme-white #search::placeholder{color:rgba(0,0,0,.55)!important}
+body.theme-white #visit-counter{color:var(--text)!important;opacity:.45}
+.fpanel{z-index:90!important}
+#iq-handle{display:none}@media (hover:none){#iq-handle{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:4px;width:80px;height:14px;border:0;border-radius:8px;background:var(--accent);opacity:.6;z-index:100001}}
+#iq-first{position:fixed;inset:0;z-index:999990;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center}#iq-first>div{background:#111;color:#eee;padding:22px;border-radius:14px;display:grid;gap:12px;min-width:260px;text-align:center}#iq-first select,#iq-first button{padding:8px;border-radius:8px;background:#222;color:#eee;border:1px solid var(--accent)}
+body.iq-simple #world-clocks,body.iq-simple .recent-box,body.iq-simple .pomo-box{display:none!important}
+#os-dock:not(.iq-all) #dk-pomo,#os-dock:not(.iq-all) #dk-faketime,#os-dock:not(.iq-all) #dk-minimal,#os-dock:not(.iq-all) #dk-terminal,#os-dock:not(.iq-all) #dk-perf,#os-dock:not(.iq-all) #dk-move,#os-dock:not(.iq-all) #dk-ambient,#os-dock:not(.iq-all) #dk-calc,#os-dock:not(.iq-all) #dk-reading,#os-dock:not(.iq-all) #dk-zen,#os-dock:not(.iq-all) .dock-sep{display:none!important}
+#iq-pal{position:fixed;inset:0;z-index:999980;background:rgba(0,0,0,.6);display:none;justify-content:center;align-items:flex-start;padding-top:14vh}#iq-pal>div{width:min(520px,92vw);background:#111;color:#eee;border:1px solid var(--accent);border-radius:14px;padding:10px;direction:rtl}#iq-pal input{width:100%;box-sizing:border-box;padding:12px;background:#1c1c1c;color:#eee;border:0;border-radius:8px;font:inherit;outline:0}#iq-pal input+div>div{padding:9px 12px;border-radius:8px;cursor:pointer}#iq-pal input+div>div.on,#iq-pal input+div>div:hover{background:var(--accent);color:#fff}
+</style>
+<link rel="manifest" href="manifest.webmanifest"></head>
+<body>
+
+<!-- Cursor -->
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- Background -->
+
+<!-- Fake Time Bar -->
+<div id="fake-time-bar">
+  <span id="ft-label">⏰ وقت وهمي نشط</span>
+  <span id="fake-time-countdown"></span>
+</div>
+<!-- Fake time picker popup -->
+<div id="ft-picker" style="display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);
+  z-index:600;background:rgba(5,5,18,.97);border:1px solid var(--border-h);border-radius:12px;
+  padding:20px 24px;backdrop-filter:blur(20px);text-align:center;min-width:280px;
+  box-shadow:0 8px 40px rgba(0,0,0,.7);animation:fadeD .25s ease both">
+  <div style="font-size:10px;color:rgba(var(--accent-rgb),.7);letter-spacing:2px;margin-bottom:14px">اختر الوقت الوهمي</div>
+  <input class="ft-input" id="ft-input" type="time" value="04:00"
+    style="font-size:32px;padding:8px 14px;border-radius:8px;margin-bottom:14px;width:100%;text-align:center">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:14px">
+    <button data-h="1" class="ft-btn" style="font-size:10px;padding:4px 10px">🌅 04:00</button>
+    <button data-h="2" class="ft-btn" style="font-size:10px;padding:4px 10px">☀️ 06:00</button>
+    <button data-h="3" class="ft-btn" style="font-size:10px;padding:4px 10px">🌞 12:00</button>
+    <button data-h="4" class="ft-btn" style="font-size:10px;padding:4px 10px">🌆 18:00</button>
+    <button data-h="5" class="ft-btn" style="font-size:10px;padding:4px 10px">🌙 21:00</button>
+    <button data-h="6" class="ft-btn" style="font-size:10px;padding:4px 10px">🌃 23:00</button>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="ft-btn" id="ft-apply" style="flex:1;padding:10px">✓ تطبيق</button>
+    <button class="ft-btn cancel" id="ft-cancel" style="flex:1;padding:10px">✕ إلغاء</button>
+  </div>
+</div>
+
+
+
+<!-- Terms of Service -->
+<div id="tos-modal">
+  <div class="tos-box">
+    <div class="tos-head">
+      <div>
+        <div class="tos-logo">IQAVE OS</div>
+        <div class="tos-sub">شروط الاستخدام — Terms of Use</div>
+      </div>
+    </div>
+    <div class="tos-body" id="tos-body">
+      <h3>مرحباً بك / Welcome</h3>
+      <p>قبل استخدام IQAVE OS، يرجى قراءة الشروط التالية بعناية. استخدامك للنظام يعني موافقتك الكاملة عليها.</p>
+      <p>Before using IQAVE OS, please read these terms carefully. Your use of the system constitutes full agreement.</p>
+
+      <h3>١. الاستخدام المسموح</h3>
+      <ul>
+        <li>IQAVE OS مخصص للاستخدام الشخصي فقط كصفحة New Tab.</li>
+        <li>يُسمح لك بتعديل الكود لاستخدامك الشخصي.</li>
+        <li>لا يُسمح بإعادة توزيع النظام أو بيعه دون إذن صريح.</li>
+      </ul>
+
+      <h3>٢. البيانات والخصوصية</h3>
+      <ul>
+        <li><strong>لا نجمع أي بيانات.</strong> كل ما تحفظه يبقى على جهازك فقط (localStorage / IndexedDB).</li>
+        <li>خاصية الطقس تستخدم موقعك الجغرافي لمرة واحدة فقط — وتُخزَّن محلياً.</li>
+        <li>لا يوجد سيرفر خاص بالمشروع، لكن الصفحة تتصل بخدمات خارجية: الخطوط (Google)، الطقس وتحديد الموقع التقريبي عبر IP، واقتراحات البحث (يُرسل لها ما تكتبه)، ومزوّد الذكاء الاصطناعي الذي تختاره (تُرسل له رسائلك ومفتاحك).</li>
+      </ul>
+
+      <h3>٣. المحتوى الخارجي</h3>
+      <ul>
+        <li>روابط الفئات تأخذك لمواقع خارجية — نحن لسنا مسؤولين عن محتواها.</li>
+        <li>الخلفيات والأصوات التي ترفعها هي مسؤوليتك الكاملة.</li>
+      </ul>
+
+      <h3>٤. إخلاء المسؤولية</h3>
+      <p>النظام مقدَّم "كما هو" بدون ضمانات. نحن لسنا مسؤولين عن أي أضرار ناتجة عن استخدامه.</p>
+      <p>The system is provided "as is" without warranties. We are not liable for any damages from its use.</p>
+
+      <h3>٥. التواصل والدعم</h3>
+      <p>للتواصل والدعم: <strong>@M5P7A</strong> على تيليغرام.</p>
+    </div>
+    <div class="tos-foot">
+      <label class="tos-check-row" id="tos-check1-row" for="tos-c1">
+        <input type="checkbox" id="tos-c1">
+        <span>لقد قرأت وأوافق على شروط الاستخدام وسياسة الخصوصية.</span>
+      </label>
+      <label class="tos-check-row" id="tos-check2-row" for="tos-c2">
+        <input type="checkbox" id="tos-c2">
+        <span>أفهم أن بياناتي تُحفظ محلياً، وأن بعض الميزات ترسل بيانات لخدمات خارجية كما هو موضّح.</span>
+      </label>
+      <button class="tos-accept" id="tos-accept-btn" style="opacity:.35;cursor:default">أوافق وأبدأ — I Agree & Continue</button>
+      <div class="tos-version">IQAVE OS v5.2 — © 2026 @M5P7A</div>
+    </div>
+  </div>
+</div>
+
+<img id="bg-img" alt="" style="display:none" loading="lazy" decoding="async">
+<video id="bg-vid" autoplay loop playsinline muted preload="none"></video>
+<div class="bg-overlay"></div>
+<div id="day-night"></div>
+<div id="blend-layer"></div>
+<div class="scanlines hideable"></div>
+<div class="kanji hideable">武士</div>
+
+<!-- Corners -->
+<div class="corner c-tl hideable"><svg viewBox="0 0 70 70" fill="none">
+  <path d="M5 65L5 5L65 5" stroke="var(--accent)" stroke-width="1.5"/>
+  <path d="M5 35L18 35M35 5L35 18" stroke="var(--accent)" stroke-width="1" opacity=".5"/>
+  <circle cx="5" cy="5" r="3" fill="var(--accent)" opacity=".8"/></svg></div>
+<div class="corner c-tr hideable"><svg viewBox="0 0 70 70" fill="none">
+  <path d="M5 65L5 5L65 5" stroke="var(--accent)" stroke-width="1.5"/>
+  <path d="M5 35L18 35M35 5L35 18" stroke="var(--accent)" stroke-width="1" opacity=".5"/>
+  <circle cx="5" cy="5" r="3" fill="var(--accent)" opacity=".8"/></svg></div>
+<div class="corner c-bl hideable"><svg viewBox="0 0 70 70" fill="none">
+  <path d="M5 65L5 5L65 5" stroke="var(--accent)" stroke-width="1.5"/>
+  <path d="M5 35L18 35M35 5L35 18" stroke="var(--accent)" stroke-width="1" opacity=".5"/>
+  <circle cx="5" cy="5" r="3" fill="var(--accent)" opacity=".8"/></svg></div>
+<div class="corner c-br hideable"><svg viewBox="0 0 70 70" fill="none">
+  <path d="M5 65L5 5L65 5" stroke="var(--accent)" stroke-width="1.5"/>
+  <path d="M5 35L18 35M35 5L35 18" stroke="var(--accent)" stroke-width="1" opacity=".5"/>
+  <circle cx="5" cy="5" r="3" fill="var(--accent)" opacity=".8"/></svg></div>
+
+<!-- Top Buttons -->
+<div id="top-btn-row">
+  <button class="top-btn" id="btn-settings" title="الإعدادات">⚙</button>
+  <div class="btn-sep"></div>
+  <button class="top-btn" id="btn-faketime" title="وقت وهمي">🕐</button>
+  <button class="top-btn" id="btn-move" title="تحريك الأدوات">↕</button>
+  <button class="top-btn" id="min-tog" title="وضع بسيط">◈</button>
+  <button class="top-btn" id="btn-terminal" title="الترمنال">⌨</button>
+</div>
+
+<!-- ══ OS Dock ══ -->
+<div id="dock-sensor"></div>
+<button id="dock-mode-btn" title="PC / Mobile">🖥</button>
+<div id="os-dock" class="dock-hidden">
+
+  <button class="dock-btn" id="dk-search" title="البحث">
+    <span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+    <span class="d-lbl">بحث</span>
+  </button>
+
+  <button class="dock-btn" id="dk-notes" title="الملاحظات">
+    <span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+    <span class="d-lbl">ملاحظات</span>
+  </button>
+
+  <button class="dock-btn" id="dk-pomo" title="المؤقت">
+    <span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+    <span class="d-lbl">مؤقت</span>
+  </button>
+
+  <div class="dock-sep"></div>
+
+  <button class="dock-btn" id="dk-theme" title="ثيم عشوائي">
+    <span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></span>
+    <span class="d-lbl">ثيم</span>
+  </button>
+
+  <button class="dock-btn" id="dk-faketime" title="الوقت الوهمي">
+    <span class="d-ico">🕐</span>
+    <span class="d-lbl">وقت</span>
+  </button>
+
+  <button class="dock-btn" id="dk-minimal" title="وضع بسيط">
+    <span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="15" x2="13" y2="15"/></svg></span>
+    <span class="d-lbl">بسيط</span>
+  </button>
+
+  <div class="dock-sep"></div>
+
+  <button class="dock-btn" id="dk-terminal" title="الترمنال">
+    <span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="d-lbl">ترمنال</span>
+  </button>
+
+  <button class="dock-btn" id="dk-settings" title="الإعدادات">
+    <span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+    <span class="d-lbl">إعدادات</span>
+  </button>
+
+  <button class="dock-btn" id="dk-perf" title="وضع الأداء">
+    <span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+    <span class="d-lbl">أداء</span>
+  </button>
+
+  <button class="dock-btn" id="dk-ai" title="ذكاء اصطناعي">
+    <span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h.01M15 9h.01M9 15h6"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/></svg></span>
+    <span class="d-lbl">AI</span>
+  </button>
+
+  <button class="dock-btn" id="dk-move" title="تحريك الأدوات">
+    <span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg></span>
+    <span class="d-lbl">تحريك</span>
+  </button>
+
+  <div class="dock-sep"></div>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" id="dk-habits" title="العادات"><span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="d-lbl">عادات</span></button>
+  <button class="dock-btn" id="dk-ambient" title="أصوات"><span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></span><span class="d-lbl">صوت</span></button>
+  <button class="dock-btn" id="dk-calc" title="حاسبة"><span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="8" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="10" r="1" fill="currentColor"/><circle cx="16" cy="10" r="1" fill="currentColor"/><circle cx="8" cy="14" r="1" fill="currentColor"/><circle cx="12" cy="14" r="1" fill="currentColor"/><line x1="8" y1="18" x2="12" y2="18"/></svg></span><span class="d-lbl">حاسبة</span></button>
+  <button class="dock-btn" id="dk-reading" title="قراءة"><span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span class="d-lbl">قراءة</span></button>
+  <button class="dock-btn" id="dk-zen" title="تركيز"><span class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg></span><span class="d-lbl">تركيز</span></button>
+  <div class="dock-sep"></div>
+  <button id="dock-edit-btn" title="تعديل الشريط"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+
+</div>
+
+<!-- Main App -->
+<div id="app">
+  <div class="clock-wrap">
+    <div class="clock">
+      <span id="h">00</span><span class="colon">:</span><span id="m">00</span><span class="colon">:</span><span id="s">00</span>
+    </div>
+    <div class="date-ln" id="date-ln"></div>
+    <div class="greeting" id="greeting"></div>
+  </div>
+  <div class="quote-area" id="quote-area"></div>
+  <div class="divider"></div>
+  <div class="search-wrap">
+    <div class="se-pick" id="se-pick">
+      <button class="se-btn on" data-se="google">Google</button>
+      <button class="se-btn" data-se="youtube">▶ يوتيوب</button>
+      <button class="se-btn" data-se="wiki">Wikipedia</button>
+      <button class="se-btn" data-se="x">𝕏</button>
+    </div>
+    <span class="search-ico">⌕</span>
+    <input class="search-bar" id="search" type="text" placeholder="ابحث..." autocomplete="off">
+    <button class="srch-clear" id="srch-clear" tabindex="-1">✕</button>
+    <div class="sug-box" id="sug-box"></div>
+  </div>
+  <div class="cats-wrap" id="cats-wrap">
+    <div class="layout-bar">
+      <button class="lm on" data-m="carousel" title="كاروسيل">◉</button>
+      <button class="lm" data-m="tabs"    title="تبويبات">☰</button>
+      <button class="lm" data-m="grid"    title="شبكة">⊞</button>
+      <button class="lm" data-m="min"     title="بسيط">—</button>
+      <button class="lm" data-m="fan"     title="مروحة">❋</button>
+    </div>
+    <div class="carousel" id="carousel">
+      <button class="car-arr" id="car-prev">‹</button>
+      <div class="car-track" id="car-track"></div>
+      <button class="car-arr" id="car-next">›</button>
+    </div>
+    <div class="cat-tabs" id="cat-tabs" style="display:none"></div>
+    <div id="cat-panels"></div>
+  </div>
+</div>
+
+<!-- Music -->
+<button class="music-btn muted hideable" id="music-btn">
+  <span class="dot"></span><span id="music-lbl">تشغيل الصوت</span>
+</button>
+<audio id="audio"></audio>
+
+<!-- Widgets -->
+<div class="draggable widgets-bar hideable" id="w-bar">
+  <div class="drag-handle"><span class="drag-grip">⠿</span></div>
+  <div class="ww" id="ww" title="اضغط لتحديث الموقع">
+    <span id="w-ico" class="w-ico">🌡</span>
+    <div style="flex:1">
+      <div style="display:flex;align-items:baseline;gap:4px">
+        <div id="w-temp" class="w-temp">--°</div>
+        <div id="w-feels" class="w-feels"></div>
+      </div>
+      <div id="w-desc" class="w-desc"></div>
+      <div id="w-extra" class="w-extra"></div>
+    </div>
+    <div id="w-ref" class="w-refresh">↺</div>
+    <div class="rz-h">⤡</div>
+  </div>
+  <div class="recent-box">
+    <div class="r-title">🕐 <span id="lbl-recent">آخر المواقع</span></div>
+    <div id="recent-list"></div>
+  </div>
+</div>
+
+<div class="draggable bottom-widgets hideable" id="w-bot">
+  <div class="drag-handle"><span class="drag-grip">⠿</span></div>
+  <div class="pomo-box"><div class="pomo-badge" id="pomo-badge">نشط</div>
+    <div>
+      <div class="pomo-bar" id="pomo-bar" style="width:100%"></div>
+    <div class="pomo-lbl" id="pomo-lbl">تركيز</div>
+      <div class="pomo-time work" id="pomo-time">25:00</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:3px">
+      <button class="pom-btn" id="p-plus">＋</button>
+      <button class="pom-btn" id="p-minus">－</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:3px">
+      <button class="pom-btn" id="p-start">▶</button>
+      <button class="pom-btn" id="p-reset">↺</button>
+    </div>
+  </div>
+  <div class="notes-wrap">
+    <button class="notes-tog" id="n-tog"><div class="n-dot" id="n-dot"></div>📝 <span id="lbl-notes">ملاحظات</span></button>
+    <div class="notes-panel" id="n-panel">
+      <div class="n-tabs" id="n-tabs"></div>
+      <textarea class="n-area" id="n-area" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+      <div class="n-foot">
+        <span class="n-count" id="n-count">0 حرف</span>
+        <div class="n-actions">
+          <button class="n-btn" id="n-add">＋ <span id="lbl-nadd">جديدة</span></button>
+          <button class="n-btn" id="n-rename">✎</button>
+          <button class="n-btn del" id="n-del">🗑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Support -->
+<div class="support-wrap hideable">
+  <a class="support-a" href="https://t.me/M5P7A" target="_blank">✈</a>
+  <div class="support-tip">
+    <div class="tip-title">💬 مساعدة ودعم</div>
+    <div class="tip-handle">@M5P7A</div>
+    <div class="tip-sub">تواصل مع المطور</div>
+  </div>
+</div>
+
+<!-- Hints -->
+<div class="kb-hint hideable">
+  <span>F</span> فوكس · <span>Q</span> اقتباس · <span>T</span> ثيم
+</div>
+<div class="hints hideable">
+  <span>Space/K</span> صوت ·
+  <span>M</span> كتم ·
+  <span>Alt+H</span> إخفاء كامل ·
+  <span>↑↓</span> صوت ·
+  <span>1–9</span> فئات ·
+  <span>Esc</span> إغلاق
+</div>
+
+<!-- Toast -->
+<div class="vol-ring" id="vol-ring">🔊 <span id="vol-pct">100%</span></div>
+<div id="toast"></div>
+
+<!-- Settings -->
+<div class="s-ov" id="s-ov">
+<div class="s-panel">
+  <!-- Header -->
+  <div class="s-header">
+    <div class="s-title" id="s-title">⚙ الإعدادات</div>
+    <button class="s-close" id="s-close">✕</button>
+  </div>
+  <!-- Tabs -->
+  <div class="s-tabs">
+    <button class="s-tab on" data-sec="appearance">🎨 المظهر</button>
+    <button class="s-tab" data-sec="media">🔊 الوسائط</button>
+    <button class="s-tab" data-sec="interface">🖥 الواجهة</button>
+    <button class="s-tab" data-sec="tools">⚙ الأدوات</button>
+    <button class="s-tab" data-sec="data">💾 البيانات</button>
+  </div>
+
+  <!-- Section: المظهر -->
+  <div class="s-section on" id="sec-appearance">
+    <!-- Language -->
+    <div class="s-group">
+      <span class="s-lbl">اللغة / Language</span>
+      <div class="lang-btns">
+        <button class="ex-btn lang-btns" data-lang="ar">عربي</button>
+        <button class="ex-btn lang-btns" data-lang="en">English</button>
+      </div>
+    </div>
+    <!-- Theme -->
+    <div class="s-group">
+      <span class="s-lbl" id="lbl-theme">الثيم</span>
+      <div class="th-grid" id="theme-grid"></div>
+    </div>
+    <!-- Accent color -->
+    <div class="s-group">
+      <span class="s-lbl" id="lbl-accent">لون التمييز</span>
+      <div class="accent-grid" id="accent-grid"></div>
+      <input type="color" id="custom-c" value="#c9a84c"
+        style="margin-top:8px;width:100%;height:28px;border-radius:5px;border:1px solid var(--border);background:none;cursor:none">
+    </div>
+    <!-- Cursor -->
+    <div class="s-group">
+      <span class="s-lbl" id="lbl-cursor">شكل المؤشر</span>
+      <div class="s-row" style="margin-bottom:10px">
+        <span class="s-row-lbl" id="lbl-cur-on">تفعيل المؤشر المخصص</span>
+        <label class="toggle-sw"><input type="checkbox" id="cur-on-tog" checked><span class="t-sl"></span></label>
+      </div>
+      <div class="cur-grid" id="cur-grid"></div>
+      <div class="f-drop" id="cur-drop" style="margin-top:8px">
+        <input type="file" id="cur-file" accept="image/*,.png,.svg">
+        <div class="fd-ico">🖱</div>
+        <div class="fd-txt" id="lbl-cur-drop">مؤشر مخصص (PNG/SVG)</div>
+        <div class="fd-nm" id="cur-nm"></div>
+      </div>
+    </div>
+    <!-- Layout -->
+    <div class="s-group">
+      <span class="s-lbl" id="lbl-layout">وضع عرض الفئات</span>
+      <div class="layout-bar" id="layout-bar">
+        <button class="lm" data-m="carousel">🎠 Carousel</button>
+        <button class="lm" data-m="tabs">📑 Tabs</button>
+        <button class="lm" data-m="grid">⊞ Grid</button>
+        <button class="lm" data-m="min">— Min</button>
+        <button class="lm" data-m="fan">⋯ Fan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section: الوسائط -->
+  <div class="s-section" id="sec-media">
+    <!-- Background -->
+    <div class="s-group">
+      <span class="s-lbl" id="lbl-bg">الخلفية</span>
+      <div class="f-drop" id="bg-drop">
+        <input type="file" id="bg-file" accept="image/*,video/*">
+        <div class="fd-ico">🖼</div>
+        <div class="fd-txt" id="lbl-bg-drop">اسحب صورة أو فيديو</div>
+        <div class="fd-nm" id="bg-nm"></div>
+      </div>
+      <div class="s-row" style="margin-top:10px">
+        <span class="s-row-lbl" id="lbl-vmute">كتم صوت الفيديو</span>
+        <label class="toggle-sw"><input type="checkbox" id="v-mute" checked><span class="t-sl"></span></label>
+      </div>
+    </div>
+    <!-- Brightness & Blur -->
+    <div class="s-group">
+      <span class="s-lbl" id="lbl-bright">الإضاءة والضبابية</span>
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.4);margin-bottom:5px"><span>الإضاءة</span><span class="s-val" id="bright-val">45%</span></div>
+        <input type="range" id="bright-sl" min="10" max="100" value="45" style="width:100%;accent-color:var(--accent)">
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.4);margin-bottom:5px"><span>Blur</span><span class="s-val" id="blur-val">0px</span></div>
+        <input type="range" id="blur-sl" min="0" max="20" value="0" style="width:100%;accent-color:var(--accent)">
+      </div>
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.4);margin-bottom:5px"><span id="lbl-blend">مزج الألوان</span><span class="s-val" id="blend-val">0%</span></div>
+        <input type="range" id="blend-op" min="0" max="80" value="0" style="width:100%;accent-color:var(--accent)">
+        <input type="color" id="blend-color" value="#c9a84c" style="display:none">
+      <div id="blend-grid" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+      </div>
+      <div class="s-row" style="margin-top:10px">
+        <span class="s-row-lbl" id="lbl-dn">تأثير نهاري / ليلي</span>
+        <label class="toggle-sw"><input type="checkbox" id="dn-tog" checked><span class="t-sl"></span></label>
+      </div>
+    </div>
+    <!-- Audio -->
+    <div class="s-group">
+      <span class="s-lbl" id="lbl-audio">الصوت</span>
+      <div class="f-drop" id="audio-drop">
+        <input type="file" id="audio-file" accept="audio/*">
+        <div class="fd-ico">🎵</div>
+        <div class="fd-txt" id="lbl-audio-drop">اسحب ملف صوتي</div>
+        <div class="fd-nm" id="audio-nm"></div>
+      </div>
+      <div class="s-row" style="margin-top:10px">
+        <span class="s-row-lbl" id="lbl-autoplay">تشغيل تلقائي</span>
+        <label class="toggle-sw"><input type="checkbox" id="auto-music-tog"><span class="t-sl"></span></label>
+      </div>
+      <div style="margin-top:8px">
+        <span class="s-lbl" id="lbl-start">نقطة البداية</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="range" id="start-sl" min="0" max="300" value="0" style="flex:1;accent-color:var(--accent)">
+          <span class="s-val" id="start-val">0s</span>
+        </div>
+      </div>
+    </div>
+    <!-- Time-based BG -->
+    <div class="s-group">
+      <span class="s-lbl" id="lbl-timebg">خلفية حسب الوقت</span>
+      <div class="s-row">
+        <span class="s-row-lbl" id="lbl-timebg-on">تفعيل</span>
+        <label class="toggle-sw"><input type="checkbox" id="timebg-tog"><span class="t-sl"></span></label>
+      </div>
+      <div id="timebg-picker" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"></div>
+      <div id="timebg-slots" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+
+  <!-- Section: الواجهة -->
+  <div class="s-section" id="sec-interface">
+    <!-- ══ Added: layout editor / world clocks / countdown / particles ══ -->
+    <div class="s-group" id="grp-layout-editor">
+      <span class="s-lbl">✏ محرر التخطيط</span>
+      <div style="font-size:10px;color:rgba(255,255,255,.35);line-height:1.8;margin:6px 0">حرّك وكبّر أي عنصر في الشاشة (الساعة، البحث، الطقس، المؤقت، الحاسبة، العادات، الأصوات، القراءة، ساعات العالم…)</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="ex-btn" id="open-layout-editor" type="button">✏ فتح محرر التخطيط</button>
+        <button class="ex-btn" id="reset-layout-btn" type="button" style="color:rgba(224,92,92,.7)">↺ إعادة التخطيط الافتراضي</button>
+      </div>
+    </div>
+    <div class="s-group" id="grp-worldclocks">
+      <span class="s-lbl">🌍 ساعات العالم</span>
+      <div class="s-row"><span class="s-row-lbl">إظهار الساعات</span>
+        <label class="toggle-sw"><input type="checkbox" id="wc-show-tog"><span class="t-sl"></span></label></div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-top:8px">
+        <input data-h="7" class="s-mini-inp" id="wc-city-0" value="Asia/Riyadh" aria-label="timezone 1">
+        <input data-h="8" class="s-mini-inp" id="wc-city-1" value="Europe/London" aria-label="timezone 2">
+        <input data-h="9" class="s-mini-inp" id="wc-city-2" value="America/New_York" aria-label="timezone 3">
+      </div>
+    </div>
+    <div class="s-group" id="grp-event">
+      <span class="s-lbl">⏳ عداد الحدث</span>
+      <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px">
+        <input class="s-mini-inp" id="ecd-name-inp" placeholder="اسم الحدث..." style="font-family:inherit">
+        <input class="s-mini-inp" id="ecd-date-inp" type="datetime-local" style="font-family:inherit;color-scheme:dark">
+        <div style="display:flex;gap:8px"><button data-h="10" class="ex-btn" type="button">✓ حفظ</button><button data-h="11" class="ex-btn" type="button" style="color:rgba(224,92,92,.7)">✕ إزالة</button></div>
+      </div>
+    </div>
+    <div class="s-group" id="grp-particles">
+      <span class="s-lbl">✨ تأثير الجزيئات</span>
+      <div class="s-row"><span class="s-row-lbl">تفعيل</span>
+        <label class="toggle-sw"><input type="checkbox" id="particles-tog"><span class="t-sl"></span></label></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <button data-h="12" class="ex-btn on" type="button" data-ptype="stars">⭐ نجوم</button>
+        <button data-h="13" class="ex-btn" type="button" data-ptype="snow">❄ ثلج</button>
+        <button data-h="14" class="ex-btn" type="button" data-ptype="dust">· غبار</button>
+      </div>
+    </div>
+
+    <div class="s-group">
+      <span class="s-lbl">حجم الساعة</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" id="ck-size-row">
+        <button data-h="15" data-cks="" class="ex-btn">عادي</button>
+        <button data-h="16" data-cks="ck-sm" class="ex-btn">صغير</button>
+        <button data-h="17" data-cks="ck-lg" class="ex-btn">كبير</button>
+        <button data-h="18" data-cks="ck-xl" class="ex-btn">ضخم</button>
+      </div>
+    </div>
+    <div class="s-group">
+      <span class="s-lbl">حجم الروابط</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+        <button data-h="19" class="ex-btn">عادي</button>
+        <button data-h="20" class="ex-btn">صغير</button>
+        <button data-h="21" class="ex-btn">كبير</button>
+      </div>
+    </div>
+    <div class="s-group">
+      <span class="s-lbl">موضع الشريط</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+        <button data-h="22" data-dp="bottom" class="ex-btn on">⬇ أسفل</button>
+        <button data-h="23"    data-dp="top"    class="ex-btn">⬆ أعلى</button>
+        <button data-h="24"   data-dp="left"   class="ex-btn">◀ يسار</button>
+        <button data-h="25"  data-dp="right"  class="ex-btn">▶ يمين</button>
+      </div>
+    </div>
+    <div class="s-group">
+      <span class="s-lbl">وقت ظهور الشريط</span>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
+        <input data-h="26" type="range" id="dock-delay-sl" min="2" max="30" value="10" step="1"
+          style="flex:1;accent-color:var(--accent)">
+        <span id="dock-delay-val" style="font-size:11px;color:var(--accent);min-width:40px;text-align:left">10 ث</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,.25);margin-top:3px">
+        <span>2 ث</span><span>15 ث</span><span>30 ث</span>
+      </div>
+      <div class="s-row" style="margin-top:8px">
+        <span class="s-row-lbl" style="font-size:11px">لا يختفي أبداً</span>
+        <label class="toggle-sw"><input data-h="27" type="checkbox" id="dock-never-hide"><span class="t-sl"></span></label>
+      </div>
+    </div>
+    <div class="s-group">
+      <span class="s-lbl">وضع الإضاءة</span>
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <button data-h="28"  class="ex-btn">🌙 داكن</button>
+        <button data-h="29"    class="ex-btn">☀️ فاتح</button>
+        <button data-h="30"      class="ex-btn on">🔄 تلقائي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section: الأدوات -->
+  <div class="s-section" id="sec-tools">
+    <!-- Font (from terminal) -->
+    <div class="s-group">
+      <span class="s-lbl">الخط / Font</span>
+      <select id="font-sel" style="width:100%;padding:9px 12px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;color:#fff;font-family:inherit;font-size:12px;outline:none;cursor:none">
+        <option value="Noto Kufi Arabic">Noto Kufi Arabic (افتراضي)</option>
+        <option value="Cinzel">Cinzel</option>
+        <option value="monospace">Monospace</option>
+        <option value="serif">Serif</option>
+        <option value="sans-serif">Sans-serif</option>
+        <option value="cursive">Cursive</option>
+      </select>
+    </div>
+    <!-- Cursor enable -->
+    <div class="s-group">
+      <span class="s-lbl">المؤشر المخصص</span>
+      <div class="s-row">
+        <span class="s-row-lbl">تفعيل المؤشر المخصص</span>
+        <label class="toggle-sw"><input type="checkbox" id="cur-on-tog2" checked><span class="t-sl"></span></label>
+      </div>
+    </div>
+    <!-- AI Section -->
+    <div class="s-group">
+      <span class="s-lbl">الذكاء الاصطناعي</span>
+      <div class="s-row">
+        <span class="s-row-lbl">تفعيل IQAVE AI (WebLLM محلي)</span>
+        <label class="toggle-sw"><input type="checkbox" id="ai-toggle-sw"><span class="t-sl"></span></label>
+      </div>
+      <div id="ai-settings-info" style="display:none;margin-top:8px;padding:10px;background:rgba(var(--accent-rgb),.05);border:1px solid var(--border);border-radius:6px;font-size:11px;color:rgba(255,255,255,.45);line-height:1.8">
+        • يعمل محلياً بدون إنترنت بعد التحميل<br>
+        • يتطلب Chrome/Edge + كرت شاشة جيد<br>
+        • اضغط A لفتح نافذة AI
+      </div>
+    </div>
+    <!-- Custom Quotes -->
+    <div class="s-group" id="quotes-group">
+      <span class="s-lbl" id="lbl-quotes">الاقتباسات المخصصة</span>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <input type="text" id="quote-input" placeholder="أضف اقتباسك هنا..."
+          style="flex:1;padding:9px 12px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:5px;color:#fff;font-family:inherit;font-size:13px;outline:none">
+        <button id="quote-add-btn"
+          style="padding:9px 14px;background:rgba(var(--accent-rgb),.12);border:1px solid var(--border-h);border-radius:5px;color:var(--accent);font-family:inherit;cursor:none;font-size:14px">＋</button>
+      </div>
+      <div id="custom-quotes-list" style="display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto"></div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button data-h="31" class="ex-btn">📤 تصدير</button>
+        <button data-h="32" class="ex-btn">📥 استيراد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section: البيانات -->
+  <div class="s-section" id="sec-data">
+    <div class="s-group">
+      <span class="s-lbl">وضع الأداء ⚡</span>
+      <div class="s-row">
+        <span class="s-row-lbl">تعطيل Blur والتأثيرات الثقيلة</span>
+        <label class="toggle-sw"><input type="checkbox" id="perf-tog"><span class="t-sl"></span></label>
+      </div>
+      <div style="font-size:10px;color:rgba(255,255,255,.3);margin-top:6px;letter-spacing:.5px">
+        مناسب لـ Chromebook والأجهزة المتوسطة
+      </div>
+    </div>
+    <div class="s-group">
+      <span class="s-lbl">الذكاء الاصطناعي</span>
+      <div style="font-size:11px;color:rgba(255,255,255,.55);line-height:1.9">IQAVE AI يعتمد Claude API (اختياري)<br>افتحه بزر AI في الشريط أو بمفتاح <b>A</b> · أدخل المفتاح داخل نافذة AI، وبدونه يعمل الوضع التجريبي.</div>
+    </div>
+    <div class="s-group">
+      <span class="s-lbl" id="lbl-data">حفظ البيانات</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="ex-btn" id="exp-btn">📤 <span id="lbl-exp">تصدير الإعدادات</span></button>
+        <button class="ex-btn" id="imp-btn">📥 <span id="lbl-imp">استيراد الإعدادات</span></button>
+        <input type="file" id="imp-file" accept=".json" style="display:none">
+      </div>
+    </div>
+    <div class="s-group">
+      <span class="s-lbl">معلومات النظام</span>
+      <div style="font-size:11px;color:rgba(255,255,255,.4);line-height:2;letter-spacing:.5px">
+        <div>IQAVE OS v5.2 — @M5P7A</div>
+        <div id="storage-info">التخزين: جاري الحساب...</div>
+      </div>
+    </div>
+    <div class="s-group">
+      <span class="s-lbl" style="color:rgba(224,92,92,.7)">منطقة الخطر</span>
+      <button class="ex-btn" id="reset-btn" style="border-color:rgba(224,92,92,.3);color:rgba(224,92,92,.6)">🗑 إعادة الضبط الكامل</button>
+    </div>
+  </div>
+
+  <div style="padding:12px 20px 18px">
+    <button class="save-btn" id="save-btn" data-t="save">حفظ ✓</button>
+    <button class="ex-btn" id="tut-btn" style="margin-top:8px;width:100%" data-t="tutorial">🎓 دليل الاستخدام</button>
+
+</div>
+</div>
+</div>
+<!-- Terminal -->
+<div class="term-ov" id="term-ov">
+  <div class="term-box">
+    <div class="term-head">
+      <div class="term-dot" style="background:#ff5f57"></div>
+      <div class="term-dot" style="background:#ffbd2e"></div>
+      <div class="term-dot" style="background:#28ca41"></div>
+      <span class="term-title">◈ IQAVE TERMINAL v5.1</span>
+      <span style="flex:1"></span>
+      <span style="font-size:9px;color:rgba(0,255,100,.3);letter-spacing:2px">اضغط Esc للخروج</span>
+      <button class="term-x" id="term-x" style="margin-left:12px">✕</button>
+    </div>
+    <div class="term-out" id="term-out"></div>
+    <div class="term-in-row">
+      <span class="term-prompt">iqave@os:~$</span>
+      <input class="term-in" id="term-in" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+</div>
+
+<!-- Tutorial -->
+<div class="tut-ov" id="tut-ov">
+  <div class="tut-panel">
+    <button class="tut-close" id="tut-close">✕</button>
+    <div class="tut-ttl" id="tut-ttl">🗡 دليل IQAVE OS</div>
+    <div id="tut-content"></div>
+    <div class="tut-btns">
+      <button class="save-btn" id="tut-close2" style="max-width:200px">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CUSTOM CONTEXT MENU ══ -->
+<div id="ctx-menu" style="display:none;position:fixed;z-index:9999980;background:rgba(5,5,18,.97);border:1px solid rgba(var(--accent-rgb),.3);border-radius:10px;padding:5px 4px;min-width:190px;backdrop-filter:blur(20px);box-shadow:0 8px 40px rgba(0,0,0,.7);">
+  <div class="ctx-row" data-ctx="theme">🎨<span> ثيم عشوائي</span></div>
+  <div class="ctx-row" data-ctx="quote">💬<span> اقتباس جديد</span></div>
+  <div class="ctx-row" data-ctx="copyq">📋<span> نسخ الاقتباس</span></div>
+  <div class="ctx-row" data-ctx="weather">🌡<span> تحديث الطقس</span></div>
+  <div class="ctx-row" data-ctx="full">⛶<span> شاشة كاملة</span></div>
+  <div style="height:1px;background:rgba(255,255,255,.07);margin:3px 8px"></div>
+  <div class="ctx-row" data-ctx="search">⌕<span> البحث</span></div>
+  <div class="ctx-row" data-ctx="notes">📝<span> الملاحظات</span></div>
+  <div class="ctx-row" data-ctx="ai">🤖<span> IQAVE AI</span></div>
+  <div style="height:1px;background:rgba(255,255,255,.07);margin:3px 8px"></div>
+  <div class="ctx-row" data-ctx="settings">⚙<span> الإعدادات</span></div>
+  <div class="ctx-row" style="color:rgba(224,92,92,.7)" data-ctx="hide">👁<span> إخفاء</span></div>
+</div>
+
+<!-- ══ AWAY GREETING ══ -->
+<div id="away-modal" style="display:none;position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">
+  <div style="background:rgba(5,5,18,.97);border:1px solid var(--border);border-radius:16px;padding:40px 36px;text-align:center;max-width:360px;width:100%;animation:slideUp .4s ease both;">
+    <div style="font-size:52px;margin-bottom:14px">🗡️</div>
+    <div style="font-family:'Cinzel',serif;font-size:20px;color:var(--accent);letter-spacing:3px;margin-bottom:8px">لقد افتقدناك</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.5);line-height:1.9;margin-bottom:22px">مرحباً بعودتك إلى IQAVE OS<br><span id="away-dur" style="color:var(--accent)"></span></div>
+    <button id="away-close" style="padding:11px 30px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.35);border-radius:8px;color:var(--accent);font-family:inherit;font-size:13px;pointer-events:auto;cursor:none;transition:all .25s;letter-spacing:1px">← أكمل</button>
+  </div>
+</div>
+
+<!-- ══ SECRET CODE EDITOR ══ -->
+<div id="code-editor-ov" style="display:none;position:fixed;inset:0;z-index:999999;background:#0a0a0a;flex-direction:column;">
+  <div style="display:flex;align-items:center;padding:9px 14px;background:#111;border-bottom:1px solid #222;gap:10px;flex-shrink:0">
+    <div style="display:flex;gap:6px">
+      <div id="ce-close-dot" style="width:12px;height:12px;border-radius:50%;background:#ff5f57;cursor:pointer;pointer-events:auto"></div>
+      <div style="width:12px;height:12px;border-radius:50%;background:#ffbd2e"></div>
+      <div style="width:12px;height:12px;border-radius:50%;background:#28ca41"></div>
+    </div>
+    <span style="font-family:'Courier New',monospace;font-size:12px;color:#555;flex:1;text-align:center;user-select:none">✧ IQAVE OS — Code Editor — Confidential</span>
+    <div style="display:flex;gap:7px">
+      <button id="ce-save-btn" style="padding:5px 13px;background:#1a3a2a;border:1px solid #2a6a3a;color:#4ade80;border-radius:4px;font-family:monospace;font-size:11px;pointer-events:auto;cursor:pointer">💾 حفظ وتنزيل</button>
+      <button id="ce-close-btn" style="padding:5px 11px;background:#2a1a1a;border:1px solid #6a2a2a;color:#f87171;border-radius:4px;font-family:monospace;font-size:11px;pointer-events:auto;cursor:pointer">✕</button>
+    </div>
+  </div>
+  <div style="display:flex;flex:1;overflow:hidden;min-height:0">
+    <div id="ce-nums" style="background:#111;padding:10px 6px;font-family:'Courier New',monospace;font-size:12px;line-height:1.6;color:#333;text-align:right;min-width:42px;overflow:hidden;border-right:1px solid #1a1a1a;user-select:none;flex-shrink:0;pointer-events:none;white-space:pre"></div>
+    <textarea id="ce-area" spellcheck="false" autocomplete="off" style="flex:1;background:#0d0d0d;color:#d4d4d4;font-family:'Courier New',Consolas,monospace;font-size:12px;line-height:1.6;padding:10px 14px;border:none;outline:none;resize:none;tab-size:2;overflow:auto;user-select:text;-webkit-user-select:text;white-space:pre;caret-color:#fff"></textarea>
+  </div>
+  <div id="ce-status" style="padding:4px 14px;background:#0f0f0f;border-top:1px solid #1a1a1a;font-family:monospace;font-size:10px;color:#444;flex-shrink:0;user-select:none">Ctrl+S حفظ · Esc إغلاق · Tab = مسافتان</div>
+</div>
+
+<script src="reg.js"></script></body>
+</html>
+
+<!-- ══════════ FEATURE PANELS (markup the FEATURES JS expects) ══════════ -->
+
+<!-- World clocks (top-left, small, double-click to hide) -->
+<div id="world-clocks" title="دبل كليك للإخفاء">
+  <div class="wc-item"><div><div class="wc-city">RIYADH</div><div class="wc-ampm" id="wc-0-ap"></div></div><div class="wc-time" id="wc-0-t">--:--</div></div>
+  <div class="wc-item"><div><div class="wc-city">LONDON</div><div class="wc-ampm" id="wc-1-ap"></div></div><div class="wc-time" id="wc-1-t">--:--</div></div>
+  <div class="wc-item"><div><div class="wc-city">NEW YORK</div><div class="wc-ampm" id="wc-2-ap"></div></div><div class="wc-time" id="wc-2-t">--:--</div></div>
+</div>
+
+<!-- Habit tracker -->
+<div id="habits-panel" class="fpanel">
+  <div class="habits-title"><span>العادات اليومية</span><span id="habits-score" style="font-size:10px;color:rgba(255,255,255,.3)">0/0</span></div>
+  <div class="habits-progress"><div class="habits-prog-bar" id="habits-prog" style="width:0%"></div></div>
+  <div id="habits-list"></div>
+  <div class="habit-add-row">
+    <input class="habit-inp" id="habit-inp" placeholder="عادة جديدة..." autocomplete="off">
+    <button class="habit-add-btn" id="habit-add-btn" type="button">+</button>
+  </div>
+</div>
+
+<!-- Ambient sounds -->
+<div id="ambient-panel" class="fpanel">
+  <div class="amb-title">الأصوات المحيطة</div>
+  <div class="amb-btns">
+    <button class="amb-btn" data-amb="rain" type="button"><div class="amb-ico">🌧</div>مطر</button>
+    <button class="amb-btn" data-amb="cafe" type="button"><div class="amb-ico">☕</div>مقهى</button>
+    <button class="amb-btn" data-amb="fire" type="button"><div class="amb-ico">🔥</div>نار</button>
+    <button class="amb-btn" data-amb="ocean" type="button"><div class="amb-ico">🌊</div>محيط</button>
+    <button class="amb-btn" data-amb="wind" type="button"><div class="amb-ico">🍃</div>ريح</button>
+    <button class="amb-btn" data-amb="space" type="button"><div class="amb-ico">🌌</div>فضاء</button>
+  </div>
+  <input type="range" class="amb-vol" id="amb-vol" min="0" max="1" step="0.05" value="0.5">
+  <div style="font-size:9px;color:rgba(255,255,255,.25);text-align:center;margin-top:4px;letter-spacing:1px">مستوى الصوت</div>
+</div>
+
+<!-- Calculator (draggable by its body) -->
+<div id="calc-panel" class="fpanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span style="font-family:'Cinzel',serif;font-size:11px;color:var(--accent);letter-spacing:2px">CALC</span>
+    <button id="calc-close" type="button" style="background:none;border:none;color:rgba(255,255,255,.3);font-size:16px;cursor:none;pointer-events:auto">✕</button>
+  </div>
+  <div id="calc-display"><div id="calc-expr"></div><div id="calc-val">0</div></div>
+  <div class="calc-grid">
+    <button data-h="33" class="calc-btn clr" type="button">C</button>
+    <button data-h="34" class="calc-btn op" type="button">±</button>
+    <button data-h="35" class="calc-btn op" type="button">%</button>
+    <button data-h="36" class="calc-btn op" type="button">÷</button>
+    <button data-h="37" class="calc-btn" type="button">7</button>
+    <button data-h="38" class="calc-btn" type="button">8</button>
+    <button data-h="39" class="calc-btn" type="button">9</button>
+    <button data-h="40" class="calc-btn op" type="button">×</button>
+    <button data-h="41" class="calc-btn" type="button">4</button>
+    <button data-h="42" class="calc-btn" type="button">5</button>
+    <button data-h="43" class="calc-btn" type="button">6</button>
+    <button data-h="44" class="calc-btn op" type="button">−</button>
+    <button data-h="45" class="calc-btn" type="button">1</button>
+    <button data-h="46" class="calc-btn" type="button">2</button>
+    <button data-h="47" class="calc-btn" type="button">3</button>
+    <button data-h="48" class="calc-btn op" type="button">+</button>
+    <button data-h="49" class="calc-btn span2" type="button">0</button>
+    <button data-h="50" class="calc-btn" type="button">.</button>
+    <button data-h="51" class="calc-btn eq" type="button">=</button>
+  </div>
+</div>
+
+<!-- Daily goal / visit counter / event countdown -->
+<div id="daily-goal-bar">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+  <input id="daily-goal-text" placeholder="هدفك اليوم..." spellcheck="false" autocomplete="off">
+</div>
+<div id="visit-counter"></div>
+<div id="event-countdown">
+  <div class="ecd-box">
+    <div class="ecd-unit"><span class="ecd-num" id="ecd-d">0</span><span class="ecd-lbl">يوم</span></div><span class="ecd-sep">:</span>
+    <div class="ecd-unit"><span class="ecd-num" id="ecd-h">00</span><span class="ecd-lbl">ساعة</span></div><span class="ecd-sep">:</span>
+    <div class="ecd-unit"><span class="ecd-num" id="ecd-m">00</span><span class="ecd-lbl">دقيقة</span></div><span class="ecd-sep">:</span>
+    <div class="ecd-unit"><span class="ecd-num" id="ecd-s">00</span><span class="ecd-lbl">ثانية</span></div>
+  </div>
+  <div class="ecd-name" id="ecd-name"></div>
+</div>
+
+<!-- Particles canvas -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- Reading list -->
+<div id="reading-panel" class="fpanel">
+  <div class="rl-title">قائمة القراءة</div>
+  <div class="rl-list" id="rl-list"></div>
+  <div class="rl-add-row">
+    <input class="rl-inp" id="rl-inp" placeholder="رابط أو عنوان..." autocomplete="off">
+    <button class="rl-add" id="rl-add" type="button">+</button>
+  </div>
+</div>
+
+<!-- Zen focus -->
+<div id="zen-focus">
+  <div id="zen-breath"></div>
+  <div id="zen-clock-big">--:--</div>
+  <div id="zen-goal-big"></div>
+  <button id="zen-exit" type="button">← خروج من التركيز</button>
+</div>
+
+<!-- AI panel (Claude API + demo mode). Classes come from the existing .ai-* CSS -->
+<div id="ai-panel">
+  <div class="ai-box">
+    <div class="ai-head">
+      <div style="flex:1"><div class="ai-title">IQAVE AI</div><div class="ai-model-lbl" id="ai-model-name">Claude Haiku 4.5 · وضع تجريبي بدون مفتاح</div></div>
+      <button class="ai-close-btn" id="ai-clear-btn" type="button" title="مسح المحادثة">🗑</button>
+      <button class="ai-close-btn" id="ai-close" type="button" title="إغلاق">✕</button>
+    </div>
+    <div class="ai-load-bar" id="ai-load-bar"></div>
+    <div class="ai-status"><div class="ai-status-dot" id="ai-dot"></div><span id="ai-status-text">أضف مفتاح API أو جرّب الوضع التجريبي</span></div>
+    <div class="ai-msgs" id="ai-msgs"></div>
+    <div style="padding:10px 14px;border-top:1px solid rgba(var(--accent-rgb),.1);flex-shrink:0;display:flex;gap:7px">
+      <input class="ai-key-inp" id="ai-key-inp" type="password" placeholder="sk-ant-api03-..." autocomplete="off" style="flex:1">
+      <button id="ai-save-key" type="button" style="padding:7px 13px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3);border-radius:7px;color:var(--accent);font-family:inherit;cursor:none;font-size:12px;pointer-events:auto">حفظ</button>
+    </div>
+    <div class="ai-input-row">
+      <textarea class="ai-inp" id="ai-inp" placeholder="اسألني أي شيء..." rows="1"></textarea>
+      <button class="ai-send" id="ai-send" type="button">↑</button>
+    </div>
+  </div>
+</div>
+
+<!-- Themed replacements for native prompt()/confirm() -->
+<div id="iq-modal-ov"><div id="iq-modal-box">
+  <div id="iq-modal-title"></div>
+  <input id="iq-modal-inp" type="text" autocomplete="off">
+  <div class="iq-modal-btns"><button class="iq-modal-cancel" id="iq-modal-cancel" type="button">إلغاء</button><button class="iq-modal-ok" id="iq-modal-ok" type="button">✓ تأكيد</button></div>
+</div></div>
+<div id="iq-confirm-ov"><div id="iq-confirm-box">
+  <div id="iq-confirm-msg"></div>
+  <div class="iq-modal-btns" style="justify-content:center"><button class="iq-modal-cancel" id="iq-confirm-cancel" type="button">لا</button><button class="iq-confirm-yes" id="iq-confirm-ok" type="button">نعم</button></div>
+</div></div>
+
+
+<script src="app.js"></script><script src="handlers.js"></script>
+<script src="reg.js"></script></body>
+</html>
