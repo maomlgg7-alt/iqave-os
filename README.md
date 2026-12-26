@@ -12,3 +12,6 @@ A new tab page with an OS-style UI: links, notes, timer, themes, a `Ctrl+K` comm
 البيانات تُحفظ في المتصفح. الصفحة تتصل بخدمات خارجية: Google Fonts، خدمات الطقس وتحديد الموقع التقريبي عبر IP، اقتراحات البحث (يُرسل لها ما تكتبه)، ومزوّد AI الذي تختاره (تُرسل له رسائلك ومفتاحك).
 
 Data is stored in your browser. The page contacts Google Fonts, weather and IP-location services, search suggestions (receives what you type), and your chosen AI provider (receives your messages and key).
+
+## License
+MIT © 2026 @M5P7A

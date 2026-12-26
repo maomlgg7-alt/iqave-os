@@ -1433,7 +1433,7 @@ let termHistory=[], termHIdx=-1;
 const TERM_CMDS={
   help:()=>[
     {t:'acc',v:'╔═══════════════════════════════╗'},
-    {t:'acc',v:'║   IQAVE OS Terminal v5.1      ║'},
+    {t:'acc',v:'║   IQAVE OS Terminal v5.6      ║'},
     {t:'acc',v:'╚═══════════════════════════════╝'},
     {t:'info',v:'الأوامر المتاحة:'},
     {t:'info',v:'  perf / perf off — وضع الأداء (إيقاف Blur)'},
@@ -1541,7 +1541,7 @@ function openTerminal(){
   termOut.innerHTML='';
   termPrint([
     {t:'acc',v:'╔══════════════════════════════╗'},
-    {t:'acc',v:'║  IQAVE OS Terminal v5.1      ║'},
+    {t:'acc',v:'║  IQAVE OS Terminal v5.6      ║'},
     {t:'acc',v:'╚══════════════════════════════╝'},
     {t:'info',v:'اكتب "help" لقائمة الأوامر | font list للخطوط'},
     {t:'',v:''},
@@ -3683,7 +3683,9 @@ setTimeout(walk,300);}
     else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%(items.length||1);draw();}
   },true);
 }
-// [E] CLAUDE API AI (Full Clean Setup)
+{const lbl=()=>{const k=iqLS('ai_key'),el=document.getElementById('ai-model-name'); if(el&&k)el.textContent=iqProv(k)+' · '+(iqLS('ai_model')||IQP[iqProv(k)][0]||'اكتب اسم الموديل');};
+  document.getElementById('ai-panel')?.addEventListener('click',lbl); document.getElementById('ai-panel')?.addEventListener('change',lbl); lbl();}
+// [E] AI (Full Clean Setup)
 // ─────────────────────────────────────────
 (function(){
   let msgs=[], busy=false;
@@ -3736,7 +3738,7 @@ setTimeout(walk,300);}
       if(e.message!=='__demo__')msgs.pop();
       if(e.message==='__demo__'){
         await new Promise(r=>setTimeout(r,700));
-        const DEMO=['مرحباً! أنا IQAVE AI 🤖 — أضف مفتاح Claude API للردود الحقيقية.','احصل على مفتاح من console.anthropic.com (يبدأ بـ sk-ant-).','هذا وضع تجريبي: الردود جاهزة مسبقاً وليست من الذكاء الاصطناعي.','أضف المفتاح في الحقل أسفل النافذة ثم اضغط حفظ.'];
+        const DEMO=['مرحباً! أنا IQAVE AI 🤖 — أضف مفتاح API للردود الحقيقية.','احصل على مفتاح من مزوّد مثل Google AI Studio أو Anthropic أو OpenRouter.','هذا وضع تجريبي: الردود جاهزة مسبقاً وليست من الذكاء الاصطناعي.','أضف المفتاح في الحقل أسفل النافذة ثم اضغط حفظ.'];
         const rep=DEMO[(msgs.length>>1)%DEMO.length]; msgs.push({role:'assistant',content:rep}); bubble('bot',rep); stat('🔑 وضع تجريبي — أضف مفتاح API','');
       } else {
       const em=e.message.includes('401')?'❌ مفتاح غير صالح':
