@@ -665,7 +665,7 @@ function wFallback(err){
   // Show retry hint
   const wbox=$('ww');
   if(wbox) wbox.title='اضغط للمحاولة مجدداً';
-  showToast('⚠️ الطقس: اضغط الأداة للمحاولة');
+  
 }
 function loadWeather(force=false){
   const cache=getWeatherCache();
@@ -1433,7 +1433,7 @@ let termHistory=[], termHIdx=-1;
 const TERM_CMDS={
   help:()=>[
     {t:'acc',v:'╔═══════════════════════════════╗'},
-    {t:'acc',v:'║   IQAVE OS Terminal v5.6      ║'},
+    {t:'acc',v:'║   IQAVE OS Terminal v5.7      ║'},
     {t:'acc',v:'╚═══════════════════════════════╝'},
     {t:'info',v:'الأوامر المتاحة:'},
     {t:'info',v:'  perf / perf off — وضع الأداء (إيقاف Blur)'},
@@ -1541,7 +1541,7 @@ function openTerminal(){
   termOut.innerHTML='';
   termPrint([
     {t:'acc',v:'╔══════════════════════════════╗'},
-    {t:'acc',v:'║  IQAVE OS Terminal v5.6      ║'},
+    {t:'acc',v:'║  IQAVE OS Terminal v5.7      ║'},
     {t:'acc',v:'╚══════════════════════════════╝'},
     {t:'info',v:'اكتب "help" لقائمة الأوامر | font list للخطوط'},
     {t:'',v:''},
@@ -3628,7 +3628,7 @@ setTimeout(walk,300);}
 { // simple UI + first run
   if(localStorage.getItem('iq_ui')==='simple')document.body.classList.add('iq-simple');
   const setUI=v=>{localStorage.setItem('iq_ui',v);document.body.classList.toggle('iq-simple',v==='simple');};
-  const fresh=!localStorage.getItem('tos_accepted'); const first=()=>{ if(!fresh||localStorage.getItem('iq_ui'))return; if(!localStorage.getItem('tos_accepted'))return setTimeout(first,500);
+  const fresh=!localStorage.getItem('tos_accepted'); if(fresh&&!localStorage.getItem('iq_ui'))document.body.classList.add('iq-simple'); const first=()=>{ if(!fresh||localStorage.getItem('iq_ui'))return; if(!localStorage.getItem('tos_accepted'))return setTimeout(first,500);
     const o=document.createElement('div'); o.id='iq-first';
     o.innerHTML='<div><h3>IQAVE OS</h3><label>اللغة <select id="f-l"><option value="ar">العربية</option><option value="en">English</option></select></label><label>الثيم <select id="f-t"></select></label><label>الواجهة <select id="f-u"><option value="simple">بسيطة</option><option value="full">كل الأدوات</option></select></label><small>الخلفية: من الإعدادات ← الوسائط</small><button id="f-ok">ابدأ</button></div>';
     document.body.appendChild(o); const $f=id=>o.querySelector(id);
@@ -3685,6 +3685,23 @@ setTimeout(walk,300);}
 }
 {const lbl=()=>{const k=iqLS('ai_key'),el=document.getElementById('ai-model-name'); if(el&&k)el.textContent=iqProv(k)+' · '+(iqLS('ai_model')||IQP[iqProv(k)][0]||'اكتب اسم الموديل');};
   document.getElementById('ai-panel')?.addEventListener('click',lbl); document.getElementById('ai-panel')?.addEventListener('change',lbl); lbl();}
+const iqStore=m=>db.transaction('files',m).objectStore('files');
+const iqReq=r=>new Promise((s,j)=>{r.onsuccess=()=>s(r.result);r.onerror=()=>j(r.error);});
+window.iqFiles=async function(){ const out={}; if(!db)return out;
+  for(const k of await iqReq(iqStore('readonly').getAllKeys())){ const v=await iqReq(iqStore('readonly').get(k));
+    out[k]=v instanceof Blob?{b:await new Promise(s=>{const f=new FileReader();f.onload=()=>s(f.result);f.readAsDataURL(v);}),n:v.name||''}:{v}; }
+  return out; }
+window.iqRestore=async function(files){ if(!db)return;
+  for(const [k,x] of Object.entries(files)){ let v=x.v;
+    if(x.b){ const [head,b64]=x.b.split(','), bin=atob(b64), u=Uint8Array.from(bin,c=>c.charCodeAt(0)), type=head.slice(5).split(';')[0]; v=x.n?new File([u],x.n,{type}):new Blob([u],{type}); }
+    await iqReq(iqStore('readwrite').put(v,k)); } }
+{ const a=document.getElementById('audio'), f=()=>document.body.classList.toggle('iq-audio',!!a.getAttribute('src')); new MutationObserver(f).observe(a,{attributes:true,attributeFilter:['src']}); f(); }
+{ const t=document.getElementById('tos-body'); if(t){ const d=document.createElement('details'), s=document.createElement('summary'), p=document.createElement('p');
+  s.textContent='عرض التفاصيل / Details'; s.style.cursor='pointer'; d.append(s,...t.childNodes);
+  p.textContent='بياناتك تبقى بمتصفحك. بعض الميزات (الطقس، اقتراحات البحث، AI) تتصل بخدمات خارجية. / Your data stays in your browser; weather, search suggestions and AI contact external services.';
+  t.append(p,d); } }
+for(const l of document.querySelectorAll('.s-lbl')){ const x=l.textContent.trim(); if(x==='المؤشر المخصص'||(x==='الذكاء الاصطناعي'&&l.parentElement.children.length===1))l.parentElement.style.display='none'; }
+{ const s0=setLang; setLang=function(l){ s0(l); if(typeof updateQuote==='function')updateQuote(); }; }
 // [E] AI (Full Clean Setup)
 // ─────────────────────────────────────────
 (function(){
@@ -4561,13 +4578,13 @@ window.applyDockPos=function(pos){
 (function backup(){
   const SKIP=new Set(['claude_api_key','ai_key']);          // secrets never leave the browser
   const exp=fresh(G('exp-btn')), imp=fresh(G('imp-btn')), file=G('imp-file');
-  if(exp) exp.onclick=()=>{ const data={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!SKIP.has(k)) data[k]=localStorage.getItem(k); }
-    data._iqave_export='5.1'; data._date=new Date().toISOString();
+  if(exp) exp.onclick=async()=>{ const data={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!SKIP.has(k)) data[k]=localStorage.getItem(k); }
+    data._iqave_export='5.7'; data._files=await iqFiles(); data._date=new Date().toISOString();
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
     a.download='IQAVE_settings_'+new Date().toISOString().slice(0,10)+'.json'; a.click(); toast('📤 تم التصدير (الخلفيات المرفوعة لا تُصدَّر)'); };
   if(imp&&file){ imp.onclick=()=>file.click();
     file.onchange=function(){ const f=this.files[0]; if(!f) return; const r=new FileReader();
-      r.onload=e=>{ try{ const d=JSON.parse(e.target.result); if(!d._iqave_export&&!d.theme&&!d.all_links){ toast('⚠️ ملف غير صالح'); return; }
+      r.onload=async e=>{ try{ const d=JSON.parse(e.target.result); if(d._files)await iqRestore(d._files); if(!d._iqave_export&&!d.theme&&!d.all_links){ toast('⚠️ ملف غير صالح'); return; }
         let n=0; Object.entries(d).forEach(([k,v])=>{ if(!k.startsWith('_')&&!SKIP.has(k)){ localStorage.setItem(k,v); n++; } });
         toast('✅ استيراد '+n+' إعداد — إعادة تحميل...'); setTimeout(()=>location.reload(),1200); }catch(err){ toast('⚠️ ملف تالف'); } };
       r.readAsText(f); this.value=''; }; }
