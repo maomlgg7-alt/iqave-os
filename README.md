@@ -4,6 +4,13 @@
 
 A new tab page with an OS-style UI: links, notes, timer, themes, a `Ctrl+K` command palette, and an AI assistant that uses your own API key.
 
+**جرّبه الآن / Live demo:** https://maomlgg7-alt.github.io/iqave-os/
+
+![home](screenshots/home.png)
+![ai](screenshots/ai.png)
+
+للإبلاغ عن مشكلة / Report a bug: [Issues](https://github.com/maomlgg7-alt/iqave-os/issues)
+
 ## الاستعمال / Usage
 - **إضافة / Extension:** نزّل ملف الإضافة من Releases وفكه، افتح `brave://extensions` أو `chrome://extensions`، فعّل Developer mode، ثم Load unpacked.
 - **PWA:** فعّل GitHub Pages (Settings → Pages → `main` / root).
